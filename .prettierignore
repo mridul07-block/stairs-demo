@@ -1,0 +1,20 @@
+# Hand written documents keep their own formatting.
+*.md
+docs/
+
+# Tool state and generated files
+.claude/
+.gstack/
+pnpm-lock.yaml
+node_modules/
+.next/
+coverage/
+next-env.d.ts
+
+# Supabase CLI state and its generated config
+supabase/.temp/
+supabase/.branches/
+supabase/config.toml
+
+# drizzle-kit migration snapshots
+supabase/migrations/meta/
