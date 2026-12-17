@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.amplify/
+out/
+coverage/
+.env
+.env.*
+!.env.example
+amplify.local.json
+.secrets/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+node_modules/
+.next/
+.amplify/
+.env*
+next-env.d.ts

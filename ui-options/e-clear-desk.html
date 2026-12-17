@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option E: Clear desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Text:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root {
+  --font: 'Wix Madefor Text', system-ui, sans-serif;
+  --bg: #F3F5F7; --surface: #fff; --top: #fff; --ink: #1B2128; --muted: #55606D; --line: #E4E8EC; --control: #A9B3BE; --hover: #F0F3F6; --soft: #E6EBF0; --on: #FDF0EF;
+  --nav: #fff; --nav-ink: #333C47; --nav-line: #E4E8EC; --nav-hover: #F0F3F6; --nav-on: #FDE9E7; --nav-on-ink: #A81E15;
+  --action: #D92D22; --action-hover: #B8241A; --link: #A81E15; --focus: #1B66CC; --data: #33475B; --data-soft: #C3CDD7; --data-high: #C77700; --track: #E4E8EC; --advice: #EEF3F8; --lane: #E9EDF1;
+  --phy: #DCE9FB; --phy-ink: #1B438F; --str: #E8E0F8; --str-ink: #50318F; --mas: #FCE8C5; --mas-ink: #6E4300;
+  --r: 8px; --R: 12px; --panel-line: 1px solid #E4E8EC; --float: 0 12px 40px rgb(20 30 40 / 20%);
+}
+.home { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+.home > div { display: grid; gap: 1rem; min-width: 0; }
+@media (max-width: 1180px) { .home { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script>
+startApp({
+  name: 'Clear desk',
+  home: () => head('Good morning', 'Friday 18 December. Here is how all five branches are doing.') +
+    `<div class="numbers"><div><b>61 of 142</b><span>visits done today</span></div><div><b>${rupees(124600)}</b><span>received today</span></div><div><b>17</b><span>new leads today</span></div><div><b>${rupees(438900)}</b><span>at risk of being lost</span></div></div>
+    <div class="grid home"><div>${panel('Needs your attention', riskRows())}${panel(`Next at ${BRANCHES[state.branch].name}`, `<ul class="visits">${visitsHere().filter((v) => ['here', 'late', 'fresh', 'booked'].includes(v.status)).slice(0, 5).map(visitRow).join('')}</ul>`, more('today', 'See all'))}</div>
+    <div>${panel('How full each branch is', branchRows() + advice(), more('team', 'See team'))}${panel('Money received each week', weekChart())}</div></div>`,
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stairs: design options A to H</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #DADCDF; color: #17191C; font: 400 17px/1.5 'Schibsted Grotesk', system-ui, sans-serif; }
+header, article, .earlier { max-width: 1500px; margin: auto; padding: 40px 32px 0; }
+h1 { font-size: 38px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+h2 { font-size: 27px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.015em; }
+p { margin: 0; max-width: 68ch; color: #42474E; }
+.tools { position: sticky; top: 0; z-index: 5; background: #DADCDF; max-width: 1500px; margin: auto; padding: 18px 32px 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+button, .open { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; display: inline-grid; place-items: center; text-decoration: none; }
+button[aria-pressed="true"] { background: #17191C; color: #fff; }
+:focus-visible { outline: 3px solid #1B66CC; outline-offset: 2px; }
+article { padding-top: 28px; scroll-margin-top: 76px; }
+.words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px 32px; align-items: start; margin-bottom: 18px; } .words strong { color: #17191C; }
+.views { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 20px; align-items: start; }
+.frame { overflow: hidden; border-radius: 12px; background: #fff; position: relative; box-shadow: 0 10px 30px rgb(20 24 30 / 16%); }
+.wide { aspect-ratio: 1440 / 830; } .phone { width: 312px; height: 624px; border-radius: 30px; border: 8px solid #17191C; }
+iframe { border: 0; position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.earlier { padding-bottom: 60px; } .earlier div { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+@media (max-width: 1000px) { .words, .views { grid-template-columns: minmax(0, 1fr); } header, article, .tools, .earlier { padding-inline: 16px; } .phone { margin: auto; } }
+</style>
+</head>
+<body>
+<header><h1>The chosen design</h1><p>Option E with F's coloured day, bigger text and interactive charts.</p><p style="margin:14px 0 34px"><a class="open" style="background:#17191C;color:#fff" href="stairs.html" target="_blank" rel="noopener">Open the chosen design</a></p><h1>Options E, F, G and H</h1><p>Each one is a small working app. Click the menu, open a client, check someone in, make a booking. Choose a screen below to compare it in all four. All people and figures are invented.</p></header>
+<div class="tools" role="group" aria-label="Screen to compare"></div>
+<div id="list"></div>
+<section class="earlier"><h2>Earlier options, kept</h2><p>From the first round. They show Home, Calendar and Client only.</p><div><a class="open" href="a-staircase.html" target="_blank" rel="noopener">A. Staircase</a><a class="open" href="b-day-board.html" target="_blank" rel="noopener">B. Day board</a><a class="open" href="c-track.html" target="_blank" rel="noopener">C. Track</a><a class="open" href="d-briefing.html" target="_blank" rel="noopener">D. Morning briefing</a></div></section>
+<script>
+const options = [
+  ['e-clear-desk.html', 'E. Clear desk', 'White and tidy, with red only where you act. Home shows the whole business: numbers, what needs attention, branches and money.', '<strong>Best for:</strong> everyone. The safest choice for owner, desk and physios. <strong>Watch:</strong> the least unusual look.'],
+  ['f-colour-day.html', 'F. Colour day', 'Each service has a colour, so the whole day can be read at a glance. Rounded and friendly.', '<strong>Best for:</strong> the front desk and branch managers. <strong>Watch:</strong> more colour on screen at once.'],
+  ['g-big-simple.html', 'G. Big and simple', 'Opens with six large buttons for the jobs staff do all day. Larger text everywhere.', '<strong>Best for:</strong> new staff and anyone unsure with computers. <strong>Watch:</strong> larger text means less fits on a screen.'],
+  ['h-one-screen.html', 'H. One screen', 'The list, the client and their WhatsApp side by side. Staff handle a visit without changing page.', '<strong>Best for:</strong> a busy desk on a large monitor. <strong>Watch:</strong> takes a day to get used to, and uses teal, not the Stairs red.'],
+];
+const screens = [['home', 'Home'], ['today', 'Today'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['packages', 'Packages'], ['leads', 'Leads'], ['marketing', 'Marketing'], ['team', 'Team']];
+document.querySelector('.tools').innerHTML = screens.map(([key, label], i) => `<button data-show="${key}" aria-pressed="${!i}">${label}</button>`).join('');
+document.querySelector('#list').innerHTML = options.map(([file, name, idea, notes]) => `<article><div class="words"><div><h2>${name}</h2><p>${idea}</p></div><p>${notes}</p><a class="open" href="${file}" target="_blank" rel="noopener">Open full size</a></div><div class="views"><div class="frame wide"><iframe data-file="${file}" data-width="1440" title="${name}, computer" src="${file}#home"></iframe></div><div class="frame phone"><iframe data-file="${file}" data-width="390" title="${name}, phone" src="${file}#home"></iframe></div></div></article>`).join('');
+const fit = () => document.querySelectorAll('iframe').forEach((f) => { const box = f.parentElement, width = Number(f.dataset.width), scale = box.clientWidth / width; f.style.cssText = `width:${width}px;height:${box.clientHeight / scale}px;transform:scale(${scale})`; });
+addEventListener('resize', fit); fit();
+document.querySelector('.tools').addEventListener('click', (event) => {
+  const show = event.target.dataset.show;
+  if (!show) return;
+  document.querySelectorAll('.tools button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === show));
+  document.querySelectorAll('iframe').forEach((f) => (f.src = `${f.dataset.file}#${show}`));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option F: Colour day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root {
+  --font: 'Nunito Sans', system-ui, sans-serif;
+  --bg: #EFF2FA; --surface: #fff; --top: #EFF2FA; --ink: #1E2240; --muted: #555A78; --line: #E3E7F3; --control: #A7AECB; --hover: #F3F5FC; --soft: #E3E7F6; --on: #EEF2FF;
+  --nav: #fff; --nav-ink: #1E2240; --nav-line: transparent; --nav-hover: #F3F5FC; --nav-on: #1E2240; --nav-on-ink: #fff;
+  --action: #D92D22; --action-hover: #B8241A; --link: #2A4FB0; --focus: #2A4FB0; --data: #3D5BD0; --data-soft: #BFCBF3; --data-high: #C77700; --track: #E3E7F3; --advice: #E6F5EE; --lane: #E3E8F6;
+  --phy: #CFE0FF; --phy-ink: #173C86; --str: #E0D3FB; --str-ink: #4A2A90; --mas: #FFE0A8; --mas-ink: #6B4100;
+  --r: 12px; --R: 20px; --panel-line: 0; --float: 0 16px 48px rgb(30 34 64 / 22%); --side: 15rem;
+}
+h1, h2 { font-weight: 800; }
+.topbar { border: 0; padding-top: 1.1rem; }
+.logo { border-radius: 14px; }
+.sidebar nav { gap: 4px; }
+.sidebar nav button { padding: .3rem .5rem; min-height: 3rem; font-weight: 700; }
+.sidebar nav .i { width: 2.25rem; height: 2.25rem; padding: .5rem; border-radius: 10px; background: var(--k); color: #1E2240; }
+.n-home, .n-marketing { --k: #FFD2CD; } .n-today, .n-leads { --k: #CDEEDD; } .n-calendar, .n-team { --k: #CFE0FF; } .n-clients { --k: #FFE0A8; } .n-packages { --k: #E0D3FB; }
+
+.home { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.home > * { grid-column: span 3; } .home > .day { grid-column: 1 / -1; } .home > .tile { grid-column: span 2; }
+/* The whole day at a glance: one row per person, one colour per service. */
+.strip { display: grid; gap: .5rem; }
+.strip-row, .strip-hours { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .75rem; align-items: center; }
+.strip-row > span { display: flex; gap: .6rem; align-items: center; }
+.strip-line { position: relative; height: 2.9rem; border-radius: 12px; background: #F3F5FC; }
+.strip-line button { position: absolute; z-index: 1; top: 3px; bottom: 3px; width: calc(100% / 9 - 4px); border-radius: 9px; background: var(--c); padding: 0 .55rem; font-weight: 700; font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip-line button:hover { filter: brightness(.95); }
+.strip-line .done { background: #fff; box-shadow: inset 0 0 0 1px var(--control); color: var(--muted); }
+.strip-line::after { content: ''; position: absolute; left: 15%; top: -.25rem; bottom: -.25rem; border-left: 2px solid #D92D22; pointer-events: none; }
+.phy { --c: var(--phy); } .str { --c: var(--str); } .mas { --c: var(--mas); }
+.strip-hours { color: var(--muted); font-size: .9375rem; } .strip-hours div { display: grid; grid-template-columns: repeat(9, 1fr); }
+.tile { border-radius: var(--R); padding: 1.1rem 1.25rem; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem 1rem; }
+.tile:hover { filter: brightness(.97); }
+.tile b { font-size: 2.1rem; line-height: 1.1; font-weight: 800; } .tile span { grid-column: 1; } .tile .i { grid-row: 1 / 3; grid-column: 2; width: 2.2rem; height: 2.2rem; }
+.tile.a { background: #CDEEDD; } .tile.b { background: #CFE0FF; } .tile.c { background: #FFD2CD; }
+@media (max-width: 1180px) { .home > * { grid-column: 1 / -1; } }
+@media (max-width: 820px) {
+  .home > .tile { grid-column: 1 / -1; } .home > .day { display: none; }
+}
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script>
+startApp({
+  name: 'Colour day',
+  home: () => {
+    const b = BRANCHES[state.branch], left = (h) => ((h - 9) / 9) * 100;
+    return head(`Today at ${b.name}`, 'Friday 18 December', `<div class="key">${[...new Set(b.staff.map((s) => s[1]))].map((s) => `<span class="${s}">${SERVICES[s].name}</span>`).join('')}</div>`) +
+    `<div class="grid home"><section class="panel day"><div class="strip"><div class="strip-hours"><span></span><div>${Array.from({ length: 9 }, (_, i) => `<span>${clock(9 + i).replace(':00', '')}</span>`).join('')}</div></div>${b.staff.map(([name, s], who) => `<div class="strip-row"><span>${face(name, s)}<strong>${name}</strong></span><div class="strip-line">${visitsHere().filter((v) => v.who === who).map((v) => `<button class="${s} ${v.status}" data-visit="${v.id}" style="left:${left(v.at)}%" aria-label="${clock(v.at)}, ${v.client}, ${STATUS[v.status]}" title="${clock(v.at)}, ${v.client}, ${STATUS[v.status]}">${v.client}</button>`).join('')}</div></div>`).join('')}</div></section>
+    ${panel('Coming next', `<ul class="visits">${visitsHere().filter((v) => ['here', 'late', 'fresh', 'booked'].includes(v.status)).slice(0, 4).map(visitRow).join('')}</ul>`, more('today', 'See all'), 'phone-only')}
+    <button class="tile a" data-go="today"><b>${visitsHere().filter((v) => ['late', 'booked', 'fresh'].includes(v.status)).length}</b><span>visits still to come here</span>${icon('today')}</button><button class="tile b" data-go="leads"><b>6</b><span>people waiting for a reply</span>${icon('leads')}</button><button class="tile c" data-go="packages"><b>14</b><span>packages ending soon</span>${icon('packages')}</button>
+    ${panel('Needs your attention', riskRows())}${panel('How full each branch is', branchRows() + advice(), more('team', 'See team'))}</div>`;
+  },
+});
+</script>
+</body>
+</html>
