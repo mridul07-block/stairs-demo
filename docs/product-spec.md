@@ -10,8 +10,8 @@
 | What really works | WhatsApp booking, reschedule and cancel; calendar; packages; cancellation rule; check-in; assessment |
 | What runs on sample data | Ads figures, team history, staffing forecast. Marked "Sample data" on screen |
 | Project | **A new project in `d:\Developments\Stairs`**, copying in the parts we need |
-| Stack | Next.js, Amplify's own Postgres database and sign-in, Drizzle, plain CSS from the chosen design, WhatsApp Cloud API |
-| Hosting | **AWS Amplify, the new version**, in Mumbai, in the normal AWS account ending 7250 (decided 18 December 2026). No Supabase. See section 12 and [development-plan.md](development-plan.md) |
+| Stack | Next.js, Supabase (database, sign-in, scheduled jobs), Drizzle, plain CSS from the chosen design, WhatsApp Cloud API |
+| Hosting | **Vercel + Supabase**, both in Mumbai. Final, 18 December 2026. See [development-plan.md](development-plan.md) |
 
 ### Why a new project and not a full copy
 
@@ -234,7 +234,7 @@ The ad click is simulated with a QR code that opens WhatsApp. Say so. The real a
 ## 10. What I need from you
 
 1. **Approval of this plan**, or your changes.
-2. ~~A database project and an AWS account~~ Settled: Amplify's own database, in the AWS account ending 7250.
+2. Your OK to create the hosted Supabase project and the Vercel project, when the demo is ready to go online.
 3. **The Meta app and test number** (step 5). You sign in; I give you the steps.
 4. **The demo date**, and the owner's WhatsApp number shortly before it.
 
@@ -244,7 +244,9 @@ Steps 1 to 4 can start on this computer without items 2 to 4.
 
 AI diagnosis, workout logging, inventory, payroll, video calls, Strava or Garmin, corporate accounts, class attendance, KiviHealth import, real payments, a live ad account. Good answers if asked: "That comes next."
 
-## 12. Amplify test: passed
+## 12. Hosting test on AWS Amplify (for the record)
+
+We are **not** using Amplify. The demo runs on Vercel + Supabase. This test is kept because its findings are still true if STAIRS ever asks about AWS.
 
 Run on 18 December 2026 on the new Amplify, in Sydney, then deleted.
 
@@ -258,8 +260,8 @@ Run on 18 December 2026 on the new Amplify, in Sydney, then deleted.
 
 **Rule for the build:** no request may take longer than about 20 seconds. Longer work is split into small jobs.
 
-### Account and region: settled
+### Why we did not choose it
 
-- The test ran in the first account (ending 7542), which is AWS's simple kind and fixed to Sydney. It is no longer used.
-- The demo runs in the normal account ending 7250, in Mumbai. Measured from this PC: **21 ms to Mumbai, 246 ms to Sydney** for each trip.
-- The database and sign-in are Amplify's own. What that changes, and what is still to prove, is in [development-plan.md](development-plan.md).
+- Amplify's own database is new (30 November 2026): no scheduled jobs, it sleeps after 5 idle minutes, and our double-booking protection was not proven on it.
+- Clinic Mx already runs on Vercel + Supabase, so the reused code works unchanged.
+- Measured from this PC: **21 ms to Mumbai, 246 ms to Sydney** for each trip. Both Vercel and Supabase offer Mumbai.
