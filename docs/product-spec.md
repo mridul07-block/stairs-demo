@@ -1,6 +1,6 @@
-# STAIRS demo: screen-by-screen plan
+# STAIRS demo: product spec
 
-18 December 2026. The reasons behind each choice are in [demo-concept-research.md](demo-concept-research.md).
+18 December 2026. Screens, rules and sample data. The reasons behind each choice are in [research/demo-concept-research.md](research/demo-concept-research.md). How it is built is in [development-plan.md](development-plan.md).
 
 ## 1. Decisions
 
@@ -10,8 +10,8 @@
 | What really works | WhatsApp booking, reschedule and cancel; calendar; packages; cancellation rule; check-in; assessment |
 | What runs on sample data | Ads figures, team history, staffing forecast. Marked "Sample data" on screen |
 | Project | **A new project in `d:\Developments\Stairs`**, copying in the parts we need |
-| Stack | Same as Clinic Mx: Next.js, Supabase, Drizzle, Tailwind, WhatsApp Cloud API |
-| Hosting | **AWS Amplify, the new version** (your decision, 18 December 2026), in Mumbai. Tested and it works; Mumbai needs a normal AWS account. Database stays on Supabase in Mumbai. See section 12 |
+| Stack | Next.js, Amplify's own Postgres database and sign-in, Drizzle, plain CSS from the chosen design, WhatsApp Cloud API |
+| Hosting | **AWS Amplify, the new version**, in Mumbai, in the normal AWS account ending 7250 (decided 18 December 2026). No Supabase. See section 12 and [development-plan.md](development-plan.md) |
 
 ### Why a new project and not a full copy
 
@@ -31,7 +31,7 @@ Clinic Mx has about 300 database migrations. Every session there must first pass
 
 ## 2. Look
 
-**Chosen on 18 December 2026:** option E, with F's coloured day view, bigger text and interactive charts. Open [ui-options/stairs.html](ui-options/stairs.html). All eight options stay in [ui-options/index.html](ui-options/index.html).
+**Chosen on 18 December 2026:** option E, with F's coloured day view, bigger text and interactive charts. Open [design/chosen/stairs.html](design/chosen/stairs.html). The other seven options were removed from the folder on 18 December 2026 and remain in the first git commit.
 
 Charts, each picked for the question it answers:
 
@@ -234,7 +234,7 @@ The ad click is simulated with a QR code that opens WhatsApp. Say so. The real a
 ## 10. What I need from you
 
 1. **Approval of this plan**, or your changes.
-2. **A new Supabase project** for STAIRS, and **which AWS account** to use for Amplify (section 12).
+2. ~~A database project and an AWS account~~ Settled: Amplify's own database, in the AWS account ending 7250.
 3. **The Meta app and test number** (step 5). You sign in; I give you the steps.
 4. **The demo date**, and the owner's WhatsApp number shortly before it.
 
@@ -258,12 +258,8 @@ Run on 18 December 2026 on the new Amplify, in Sydney, then deleted.
 
 **Rule for the build:** no request may take longer than about 20 seconds. Longer work is split into small jobs.
 
-### Region: needs a different AWS account
+### Account and region: settled
 
-The account used (ending 7542) is AWS's new simple kind. It is fixed to Sydney and cannot use Mumbai. Measured from this PC: **21 ms to Mumbai, 246 ms to Sydney** for each trip.
-
-- Real software: a normal AWS account ("Sign up for AWS (advanced)"), Amplify and Supabase both in Mumbai.
-- Until that account is ready, build and run on this PC.
-- Do not turn on "advanced features" in the Sydney project: it cannot be undone and removes the spending limit.
-
-**Still to prove with the real app:** the live calendar, scheduled jobs (from Supabase, as in Clinic Mx), deploying from GitHub, and a project with several packages.
+- The test ran in the first account (ending 7542), which is AWS's simple kind and fixed to Sydney. It is no longer used.
+- The demo runs in the normal account ending 7250, in Mumbai. Measured from this PC: **21 ms to Mumbai, 246 ms to Sydney** for each trip.
+- The database and sign-in are Amplify's own. What that changes, and what is still to prove, is in [development-plan.md](development-plan.md).
