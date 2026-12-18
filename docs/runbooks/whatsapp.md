@@ -17,6 +17,9 @@ It takes about an hour. Meta's review of the five timed messages can take a few 
   `whatsapp_business_messaging` and `whatsapp_business_management`) and the **app secret** (App
   settings → Basic → Show). For each, press its Copy button and run
   `pnpm hosted:env --from-clipboard WHATSAPP_ACCESS_TOKEN` (or `WHATSAPP_APP_SECRET`).
+- For the token Meta also wants your account verified. You sent it your details on 18 December
+  2026 and it said it would update the status "shortly". Until it does, Generate token answers
+  "Account verification required"; try again once Meta confirms.
 - Then: the phones (Part 1, step 5), Parts 3 and 4, and the owner's number.
 - The test number sits in Branmart's shared "Test WhatsApp Business Account", which the Clinic Mx
   demo also uses. Before Part 3, check that the two demos do not share one phone number: the
