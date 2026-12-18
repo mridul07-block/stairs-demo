@@ -56,7 +56,6 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
   }
 
   const text = (body: string): InboundContent => ({ type: 'text', text: body });
-  const press = (id: string): InboundContent => ({ type: 'list', id, title: id });
 
   async function chatOf(waUserId: string) {
     const [chat] = await db.select().from(conversation).where(eq(conversation.waUserId, waUserId));
@@ -93,8 +92,9 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     let step = shown(first);
     expect(step.screen).toBe('WHEN');
     const days = step.data.days as Option[];
-    for (const day of days.slice(1)) {
-      if ((step.data.times as Option[]).length > 0 && step.data.day !== days[0]?.id) break;
+    const free = () => (step.data.times as Option[]).filter((item) => item.enabled !== false);
+    // Two days ahead or later, so the visit is outside the notice period whatever the time now.
+    for (const day of days.slice(2)) {
       step = shown(
         await formExchange(db, {
           token,
@@ -103,8 +103,9 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
           data: { trigger: 'day', day: day.id },
         }),
       );
+      if (free().length > 0) break;
     }
-    const time = (step.data.times as Option[]).at(-1);
+    const time = free().at(-1);
     if (!time) throw new Error('no free time on any day');
     const who = shown(
       await formExchange(db, {
@@ -162,30 +163,19 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     expect(asked?.adId).not.toBeNull();
     expect(asked?.firstReplyAt).not.toBeNull();
 
-    await receive(db, inbound(from, press('q.wants.physio')));
-    await receive(db, inbound(from, press('q.branch.whitefield')));
-    await receive(db, inbound(from, press('q.soon.this_week')));
-    await receive(db, inbound(from, press('q.before.no')));
-
-    const [answered] = await db
-      .select()
-      .from(lead)
-      .where(eq(lead.id, chat.leadId ?? ''));
-    expect(answered?.wants).toBe('Physiotherapy');
-    expect(answered?.branchId).toBe(whitefield);
-    expect(answered?.beenBefore).toBe(false);
-    expect(answered?.stage).toBe('qualified');
-
+    // No questions first: the welcome names the ad and carries the booking form.
     const replies = await said(chat.id);
     // A simulated chat is stored and never sent.
     expect(replies.every((row) => row.status === 'not_configured')).toBe(true);
-    expect(replies.at(-1)?.kind).toBe('form');
+    expect(replies.map((row) => row.kind)).toEqual(['form']);
+    expect(replies[0]?.body).toContain('Knee pain when you run?');
 
     const token = await lastToken(chat.id);
     const what = shown(await formExchange(db, { token, action: 'INIT' }));
     expect(what.screen).toBe('WHAT');
     expect(what.data.ask_name).toBe(true);
-    expect(what.data.branch).toBe(whitefield);
+    // The ad was for physiotherapy, so the form opens on it.
+    expect(what.data.service).toBe(physio);
 
     const noName = shown(
       await formExchange(db, {
@@ -242,7 +232,8 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     expect(moved?.clientId).toBe(after.clientId);
 
     const tail = (await said(chat.id)).slice(-3);
-    expect(tail[0]?.body).toContain('Booked: physiotherapy at Whitefield');
+    expect(tail[0]?.body).toContain('Your visit is confirmed');
+    expect(tail[0]?.body).toContain('STAIRS Whitefield');
     expect(tail[1]?.kind).toBe('location');
     expect(tail[2]?.body).toContain('/p/');
   });
@@ -292,7 +283,7 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     );
     const [afterMove] = await db.select().from(appointment).where(eq(appointment.id, visit.id));
     expect(afterMove?.status).toBe('booked');
-    expect((await said(chat.id)).at(-1)?.body).toContain('Your visit is now');
+    expect((await said(chat.id)).at(-1)?.body).toContain('Your visit has been moved');
 
     await receive(db, inbound(from, text('cancel my appointment')));
     const cancelToken = await lastToken(chat.id);
@@ -321,7 +312,7 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     );
     const [afterCancel] = await db.select().from(appointment).where(eq(appointment.id, visit.id));
     expect(afterCancel?.status).toBe('cancelled');
-    expect((await said(chat.id)).at(-1)?.body).toContain('is cancelled');
+    expect((await said(chat.id)).at(-1)?.body).toContain('has been cancelled');
   });
 
   it('answers an emergency once, hands over, and then stays quiet', async () => {
@@ -387,7 +378,7 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
         const after = await phoneChat(inside, owner, OWNER_SIM);
         expect(after?.messages).toHaveLength(1);
         expect(after?.messages[0]).toMatchObject({ direction: 'out' });
-        expect(after?.messages[0]?.body).toMatch(/^STAIRS today/);
+        expect(after?.messages[0]?.body).toMatch(/^📊 \*STAIRS today/u);
         throw new Undo();
       })
       .catch((error: unknown) => {

@@ -2,8 +2,10 @@ import 'server-only';
 import { and, eq, gte } from 'drizzle-orm';
 import type { Db } from '@/db';
 import {
+  ad,
   appointment,
   branch,
+  campaign,
   client,
   conversation,
   flowSession,
@@ -31,6 +33,7 @@ import {
 import { loadSettings, type Settings } from '@/modules/settings';
 import { say } from './chat';
 import { BOOKING_SCREENS, CHANGE_SCREENS } from './forms.screens';
+import { serviceForCampaign } from './intent';
 import type { FormKind, Outgoing } from './outgoing';
 import { activeBranches, upcomingVisits } from './people';
 import { capital, costWords, first, ruleWords, TEXT, whenWords } from './texts';
@@ -50,6 +53,8 @@ export interface Option {
   id: string;
   title: string;
   description?: string;
+  /** False shows the line but does not let it be picked. */
+  enabled?: boolean;
 }
 
 /** BACK is the back arrow on a screen that asks to be refreshed: here, the day and time screen. */
@@ -205,11 +210,11 @@ async function whenScreen(ctx: Ctx, wanted: string | null, problem?: string): Pr
     heading: `${offered?.name ?? 'Visit'} at ${place?.name ?? 'STAIRS'}`,
     days: days.map((item) => ({ id: item, title: dayTitle(item, ctx.today) })),
     day: day ?? ctx.today,
-    // A list on a WhatsApp form may not be empty, so an empty day carries one line that is hidden.
+    // A list on a WhatsApp form may not be empty, so a full day shows one line that cannot be picked.
     times:
       starts.length > 0
         ? starts.map((start) => ({ id: String(start), title: clockOf(start) }))
-        : [{ id: NONE, title: 'No free times' }],
+        : [{ id: NONE, title: 'No free times on this day', enabled: false }],
     has_times: starts.length > 0,
     no_times: starts.length === 0,
     none_note: 'There are no free times on this day. Please pick another day.',
@@ -309,6 +314,34 @@ async function afterWho(ctx: Ctx, data: Record<string, unknown>): Promise<FormAn
 
 /* ---------- Booking ---------- */
 
+/**
+ * The service the ad a new person came from was for, so the form opens on it. An ad's campaign
+ * is named after what it sells ("Physiotherapy, Bengaluru", "Massage", "Fit2Run"), so the first
+ * service whose name shares a word with the campaign is the one.
+ */
+async function adServiceId(
+  ctx: Ctx,
+  options: readonly { id: string; title: string }[],
+): Promise<string | undefined> {
+  if (!ctx.session.leadId) return undefined;
+  const [from] = await ctx.db
+    .select({ campaign: campaign.name })
+    .from(lead)
+    .innerJoin(ad, eq(ad.id, lead.adId))
+    .innerJoin(campaign, eq(campaign.id, ad.campaignId))
+    .where(eq(lead.id, ctx.session.leadId));
+  return from ? serviceForCampaign(from.campaign, options) : undefined;
+}
+
+async function clientName(ctx: Ctx): Promise<string> {
+  if (!ctx.session.clientId) return '';
+  const [person] = await ctx.db
+    .select({ fullName: client.fullName })
+    .from(client)
+    .where(eq(client.id, ctx.session.clientId));
+  return person?.fullName ?? '';
+}
+
 async function whatScreen(
   ctx: Ctx,
   branchId: string | null,
@@ -350,7 +383,7 @@ async function whatScreen(
       left,
     };
   });
-  const chosen = ctx.session.chosen.serviceId;
+  const chosen = ctx.session.chosen.serviceId ?? (await adServiceId(ctx, options));
   const preset =
     options.find((item) => item.id === chosen) ??
     options.find((item) => item.left > 0) ??
@@ -361,7 +394,8 @@ async function whatScreen(
     services: options.map(({ id, title, description }) => ({ id, title, description })),
     service: preset?.id ?? '',
     ask_name: ctx.session.clientId === null,
-    name: ctx.session.chosen.name ?? '',
+    // WhatsApp needs the name box filled in, so a client sees their own name already there.
+    name: ctx.session.chosen.name ?? (await clientName(ctx)),
     ...(problem ? withError(problem) : NO_ERROR),
   });
 }
@@ -481,8 +515,8 @@ async function book(ctx: Ctx): Promise<FormAnswer> {
         staffName: visit?.staffName ?? '',
         today: ctx.today,
         pay: booked.fromPackage
-          ? 'One session from your package is kept for it.'
-          : `${rupees(booked.pricePaise)} to pay at the clinic.`,
+          ? 'Covered by your package (one session reserved)'
+          : `${rupees(booked.pricePaise)}, payable at the clinic`,
         rule: ruleFor(ctx, day, startMin),
       }),
     },

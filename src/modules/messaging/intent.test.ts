@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SETTINGS } from '@/modules/settings';
-import { adCodeIn, intentOf, isUrgent, yesNo } from './intent';
+import { adCodeIn, intentOf, isUrgent, serviceForCampaign, yesNo } from './intent';
 
 const WORDS = SETTINGS['bot.emergency_words'].default;
 
@@ -50,5 +50,20 @@ describe('small answers', () => {
   it('finds the ad code the demo link puts in the first message', () => {
     expect(adCodeIn('Hi, I saw your ad (ref: fit2run-dec)')).toBe('FIT2RUN-DEC');
     expect(adCodeIn('Hello there')).toBeNull();
+  });
+});
+
+describe('the service an ad is for', () => {
+  const services = [
+    { id: 'physio', title: 'Physiotherapy' },
+    { id: 'massage', title: 'Sports massage' },
+    { id: 'strength', title: 'Strength, one to one' },
+  ];
+  it('matches the campaign on a shared word', () => {
+    expect(serviceForCampaign('Physiotherapy, Bengaluru', services)).toBe('physio');
+    expect(serviceForCampaign('Massage', services)).toBe('massage');
+  });
+  it('picks nothing when no word is shared', () => {
+    expect(serviceForCampaign('Fit2Run', services)).toBeUndefined();
   });
 });

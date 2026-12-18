@@ -139,7 +139,7 @@ describe.skipIf(!local)('the owner’s Home, against the database', () => {
     const today_ = await todayFigures(db, owner, now);
     expect(found.summary.done).toBe(today_.done);
     expect(found.summary.collectedPaise).toBe(today_.receivedPaise);
-    expect(found.text).toContain(`${found.summary.done} visits done`);
+    expect(found.text).toContain(`Visits done: ${found.summary.done}`);
     expect(found.text).not.toMatch(/\{\{|\}\}/);
   });
 

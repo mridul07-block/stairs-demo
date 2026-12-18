@@ -177,3 +177,15 @@ export function adCodeIn(text: string): string | null {
   const found = /\bref[:\s-]+([a-z0-9-]{3,24})\b/i.exec(text);
   return found?.[1] ? found[1].toUpperCase() : null;
 }
+
+/**
+ * The service an ad's campaign sells, matched on a shared word of four letters or more:
+ * "Physiotherapy, Bengaluru" finds "Physiotherapy", "Massage" finds "Sports massage".
+ */
+export function serviceForCampaign(
+  campaignName: string,
+  services: readonly { id: string; title: string }[],
+): string | undefined {
+  const words = campaignName.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
+  return services.find((item) => words.some((word) => item.title.toLowerCase().includes(word)))?.id;
+}

@@ -20,9 +20,14 @@ It takes about an hour. Meta's review of the five timed messages can take a few 
   address is opened and answered "active".
 - Timed messages: the five `stairs_*` templates were sent to Meta for approval
   (`pnpm hosted:whatsapp check` shows their status).
-- Test phones: the test number's list is full (5); `+91 72476 12314` is on it. That number is
-  also `WHATSAPP_OWNER_NUMBER` for now, so it gets the evening summary once it has chatted with
-  the test number. Swap in the owner's number before the meeting.
+- Test phones: the test number's list is full (5). On 18 December 2026 `+91 97426 90162` was
+  removed and `+91 70028 86890` (the VelyxLabs WhatsApp, signed in on WhatsApp Web in Chrome)
+  added, so the whole chat can be tested from the browser. `+91 72476 12314` is also
+  `WHATSAPP_OWNER_NUMBER` for now, so it gets the evening summary once it has chatted with the
+  test number. Swap in the owner's number before the meeting.
+- Tested for real on 18 December 2026 from WhatsApp Web: "hi", the menu, the four lead questions,
+  the booking form (branch, service, live free times, who, the fee warning, confirm), then the
+  confirmation, the map pin and the short-form link. The visit was in the live database.
 - **Not yet:** Meta reports "an error with the payment method" on the test WhatsApp account. That
   blocks messages the business starts (reminders, evening summary). Replies to someone who wrote
   first work. A payment method is added in WhatsApp Manager by the account owner.

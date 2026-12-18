@@ -272,25 +272,21 @@ export async function contextFor(db: Db | Tx, chat: Chat, now: Date): Promise<Bo
       upcoming: visits.length,
     };
   }
-  let answers: BotContext['lead'] = null;
+  let adName: string | null = null;
   if (!known && chat.leadId) {
-    const [asked] = await db
-      .select({
-        wants: lead.wants,
-        branchId: lead.branchId,
-        howSoon: lead.howSoon,
-        beenBefore: lead.beenBefore,
-      })
+    const [from] = await db
+      .select({ name: ad.name })
       .from(lead)
+      .innerJoin(ad, eq(ad.id, lead.adId))
       .where(eq(lead.id, chat.leadId))
       .limit(1);
-    answers = asked ?? null;
+    adName = from?.name ?? null;
   }
   return {
     today,
     displayName: chat.displayName,
     client: known,
-    lead: answers,
+    adName,
     step: chat.step,
     branches,
     services,

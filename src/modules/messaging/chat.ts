@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Db, Tx } from '@/db';
-import { branch, conversation, flowSession, lead, message } from '@/db/schema';
+import { conversation, flowSession, lead, message } from '@/db/schema';
 import { serverEnv } from '@/lib/env';
 import { UserError } from '@/lib/result';
 import { actorStaffId, assertActor, SYSTEM, type Actor } from '@/modules/access';
@@ -124,36 +124,6 @@ async function deliver(db: Db, chat: Chat, stored: readonly Stored[]): Promise<v
   }
 }
 
-/** One line for staff from the four answers, written when the last one arrives. */
-async function writeSummary(tx: Tx, leadId: string): Promise<void> {
-  const [row] = await tx
-    .select({
-      wants: lead.wants,
-      howSoon: lead.howSoon,
-      beenBefore: lead.beenBefore,
-      branchName: branch.name,
-    })
-    .from(lead)
-    .leftJoin(branch, eq(branch.id, lead.branchId))
-    .where(eq(lead.id, leadId))
-    .limit(1);
-  if (!row) return;
-  const what =
-    row.wants && row.wants !== 'Not sure yet' ? row.wants : 'Not sure what they need yet';
-  const where = row.branchName ? ` at ${row.branchName}` : '';
-  const when = row.howSoon ? `, ${row.howSoon.toLowerCase()}` : '';
-  const before =
-    row.beenBefore === null
-      ? ''
-      : row.beenBefore
-        ? ' Has been to STAIRS before.'
-        : ' New to STAIRS.';
-  await tx
-    .update(lead)
-    .set({ summary: `${what}${where}${when}.${before}` })
-    .where(eq(lead.id, leadId));
-}
-
 /** Says something in a chat: stored, then sent. For forms' follow-ups and timed messages. */
 export async function say(
   db: Db,
@@ -217,20 +187,6 @@ export async function receive(
     if (chat.state !== 'bot') return { chat, stored: [] as Stored[] };
 
     const decision = decide({ ...(await contextFor(tx, chat, now)), hint }, event.content);
-    if (chat.leadId && (decision.lead || decision.qualified)) {
-      await tx
-        .update(lead)
-        .set({
-          ...decision.lead,
-          ...(decision.qualified
-            ? {
-                stage: sql`case when ${lead.stage} = 'new' then 'qualified'::lead_stage else ${lead.stage} end`,
-              }
-            : {}),
-        })
-        .where(eq(lead.id, chat.leadId));
-    }
-    if (chat.leadId && decision.qualified) await writeSummary(tx, chat.leadId);
     if (decision.step !== undefined || decision.handOff) {
       await tx
         .update(conversation)

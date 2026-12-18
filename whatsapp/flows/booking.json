@@ -116,10 +116,9 @@
           {
             "type": "TextInput",
             "name": "name",
-            "label": "Your name",
+            "label": "Your full name",
             "input-type": "text",
-            "required": false,
-            "visible": "${data.ask_name}",
+            "required": true,
             "init-value": "${data.name}"
           },
           {
@@ -242,9 +241,8 @@
             "type": "Dropdown",
             "name": "time",
             "label": "Time",
-            "required": false,
-            "data-source": "${data.times}",
-            "visible": "${data.has_times}"
+            "required": true,
+            "data-source": "${data.times}"
           },
           {
             "type": "TextBody",

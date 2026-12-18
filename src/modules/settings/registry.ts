@@ -168,7 +168,7 @@ export const SETTINGS = {
     label: 'What the assistant says when asked about opening hours',
     unit: 'text',
     schema: shortText,
-    default: 'We are open Monday to Saturday, 8 am to 7 pm. We are closed on Sunday.',
+    default: '⏰ We are open Monday to Saturday, 8 am to 7 pm, and closed on Sundays.',
   },
   'bot.handoff_line': {
     group: 'WhatsApp assistant',
@@ -176,7 +176,7 @@ export const SETTINGS = {
     unit: 'text',
     schema: shortText,
     default:
-      'I have asked our front desk to reply to you here. They answer between 8 am and 7 pm, Monday to Saturday.',
+      'Thank you 🙏 I have passed your chat to our front desk team, and they will reply here shortly (Monday to Saturday, 8 am to 7 pm).',
   },
   'bot.emergency_words': {
     group: 'WhatsApp assistant',
