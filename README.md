@@ -78,7 +78,7 @@ With `DEMO_PLAY_DAY=true` in `.env.local` the app plays the front desk's part wh
 
 Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and sign-in. The demo is online at <https://stairs-demo.vercel.app>; its six logins are in `.secrets/demo-logins-hosted.md` on this PC. A push to `main` on GitHub (`mridul07-block/stairs-demo`, private) goes online by itself. [docs/runbooks/going-online.md](docs/runbooks/going-online.md) says where everything is, what to run before a meeting, and how it was set up.
 
-Still to do, and each needs you: the free Gemini key (Google's terms) and the Meta app for real WhatsApp (your Facebook password, the phones and their codes). Both guides say exactly where each one stands.
+The free Gemini key is set and was tried against the real service on 18 December 2026. Real WhatsApp is connected to Meta's test number; [docs/runbooks/whatsapp.md](docs/runbooks/whatsapp.md) says where it stands.
 
 ## Optional: a second opinion for the assistant
 

@@ -6,24 +6,36 @@ swaps the test phone for a real WhatsApp number.
 
 It takes about an hour. Meta's review of the five timed messages can take a few hours more.
 
-**Where it stands (18 December 2026).**
+**Where it stands (18 December 2026, evening).**
 
-- Done: the Meta app `STAIRS demo` under Branmart, with Meta's test number. Its number and two
-  IDs are in `.env.hosted`. A system user `stairs-demo` (Employee, the lowest role) has the app
-  and the test WhatsApp account and nothing else. The site knows its check word and answers
-  Meta's check correctly.
-- Waiting for you, because Meta asks you to prove it is you: the **token** (Business settings →
-  System users → stairs-demo → Generate token: app `STAIRS demo`, expiry Never,
-  `whatsapp_business_messaging` and `whatsapp_business_management`) and the **app secret** (App
-  settings → Basic → Show). For each, press its Copy button and run
-  `pnpm hosted:env --from-clipboard WHATSAPP_ACCESS_TOKEN` (or `WHATSAPP_APP_SECRET`).
-- For the token Meta also wants your account verified. You sent it your details on 18 December
-  2026 and it said it would update the status "shortly". Until it does, Generate token answers
-  "Account verification required"; try again once Meta confirms.
-- Then: the phones (Part 1, step 5), Parts 3 and 4, and the owner's number.
-- The test number sits in Branmart's shared "Test WhatsApp Business Account", which the Clinic Mx
-  demo also uses. Before Part 3, check that the two demos do not share one phone number: the
-  forms' key is set per number, and a second app on the same number would get the same messages.
+- Connected. The Meta app `STAIRS demo` (Branmart) uses Meta's test number +1 555 171 0876.
+  System user `stairs-demo` (Employee role) holds a token that does not expire, with
+  `whatsapp_business_messaging` and `whatsapp_business_management` only. Token, app secret, form
+  key and IDs are in `.env.hosted` and on the site.
+- Meta sends the site every incoming message (`messages`, to
+  `https://stairs-demo.vercel.app/api/whatsapp/webhook`), and the STAIRS app is subscribed to the
+  test WhatsApp account.
+- Forms: "STAIRS book a visit" and "STAIRS change or cancel" are drafts with no problems, and
+  `WHATSAPP_FLOWS_DRAFT=true` sends them as drafts. An encrypted test request to each form
+  address is opened and answered "active".
+- Timed messages: the five `stairs_*` templates were sent to Meta for approval
+  (`pnpm hosted:whatsapp check` shows their status).
+- Test phones: the test number's list is full (5); `+91 72476 12314` is on it. That number is
+  also `WHATSAPP_OWNER_NUMBER` for now, so it gets the evening summary once it has chatted with
+  the test number. Swap in the owner's number before the meeting.
+- **Not yet:** Meta reports "an error with the payment method" on the test WhatsApp account. That
+  blocks messages the business starts (reminders, evening summary). Replies to someone who wrote
+  first work. A payment method is added in WhatsApp Manager by the account owner.
+
+**Shared with other demos (decided 18 December 2026: share it).** The test WhatsApp account is
+Branmart's, and the same number is used by:
+
+- **Ideora Service Demo**, also subscribed. Its address is a temporary tunnel, so it is usually
+  off; if it is running, both demos answer the same message.
+- **Clinic Mx**: its two forms used this number's form key. The number now has the STAIRS key, so
+  Clinic Mx's WhatsApp forms cannot be opened. Its old public key is kept in
+  `.secrets/clinic-mx-flow-public.pem`; uploading it again (`POST /<phone number id>/whatsapp_business_encryption`)
+  gives Clinic Mx its forms back and takes STAIRS's away. Only one key per number.
 
 ## What is needed first
 

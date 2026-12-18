@@ -174,7 +174,6 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 | When | What |
 |---|---|
 | Now | Your Facebook password on Meta's last "Create app" step, then the phones to register (5 at most) and their codes: `docs/runbooks/whatsapp.md` |
-| Now | Accept Google AI Studio's terms for the free Gemini key: `docs/runbooks/going-online.md` |
 | Before the meeting | The date, and the owner's WhatsApp number |
 | Separate, urgent | Check existing WhatsApp accounts are billed in INR before 31 December 2026 |
 
@@ -284,9 +283,10 @@ Known and left for a real clinic, not the demo:
 - After the fix, signed in as the owner on the live site: Home 0.8 s, Calendar 0.6 s, Clients 0.4 s, Packages 0.6 s, Leads 0.2 s, Marketing 0.15 s, Team 0.4 s, Settings 0.4 s, test phone 0.7 s. The first page after a quiet spell takes about 4 s. Front desk, physio and marketing logins are each sent away from the screens they may not open.
 - Checked by script, not in a browser: the screens above. Signing in on the live site in Chrome, at phone and desktop widths, is left for you (it means typing a password into a web page).
 
+**Gemini key, 18 December 2026.** Set on the site and on this PC. Two sample sentences sent to the real service came back as `book` and `prices` in about a second, in the shape the code expects.
+
 **Not done, because each needs you.**
 
-- **Gemini key.** Google's AI Studio asks for its terms to be accepted and an "I am 18 or older" box to be ticked before it gives a free key. After that: press the key's Copy button and run `pnpm hosted:env --from-clipboard GEMINI_API_KEY`, then deploy. The request to Gemini has not been tried against the real service yet; until the key is set the assistant uses its word rules, as before.
 - **Real WhatsApp.** The Meta app `STAIRS demo` under Branmart is filled in up to the last button; Meta then asks for your Facebook password. After that come the phones to register and their codes, and the owner's number. `docs/runbooks/whatsapp.md` starts from exactly there. The site already has its check word and the draft-forms setting.
 - The meeting date, the owner's WhatsApp number, and the backup video.
 

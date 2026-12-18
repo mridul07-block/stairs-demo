@@ -56,9 +56,9 @@ A changed setting reaches the site with the next deploy: push a commit, or run
 - **`DEMO_PLAY_DAY=true`** is for the demo only. Nobody sits at the front desk of a sample clinic,
   so the app plays that part: as the clock passes a visit it is checked in, started and finished.
   A real clinic leaves this setting out.
-- **The assistant's second opinion** needs `GEMINI_API_KEY`. Until it is set, the assistant works
-  from its word rules alone. To set it: get a free key at `aistudio.google.com/apikey` (Google asks
-  you to accept its terms first), press the key's **Copy** button, then run
+- **The assistant's second opinion** uses `GEMINI_API_KEY` (Google AI Studio, project "Default
+  Gemini Project", free tier). Set and tried on 18 December 2026. To replace it: make a key at
+  `aistudio.google.com/apikey`, press its **Copy** button, run
   `pnpm hosted:env --from-clipboard GEMINI_API_KEY` and deploy.
 
 ## How it was set up (to do it again from nothing)
