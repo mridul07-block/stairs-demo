@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { appDb } from '@/db';
 import { serverEnv } from '@/lib/env';
-import { dateLabel, istDay } from '@/lib/ist';
+import { clock, dateLabel, istDay, relativeDay } from '@/lib/ist';
 import { one, type SearchParams } from '@/lib/params';
 import { can, requireAction } from '@/modules/access';
-import { isPhoneId, phoneAds, phoneChat } from '@/modules/messaging';
+import { isPhoneId, phoneAds, phoneChat, phoneLateVisit } from '@/modules/messaging';
 import { currentBranch } from '@/modules/org';
 import { packageBoard } from '@/modules/packages';
 import { PageHead } from '@/ui/page-head';
@@ -13,6 +13,8 @@ import { People, SendNow, type Suggested } from './_parts/people';
 import { Phone } from './_parts/phone';
 
 export const metadata: Metadata = { title: 'WhatsApp test phone' };
+
+const lowerFirst = (words: string) => words.charAt(0).toLowerCase() + words.slice(1);
 
 /** A few clients worth trying on the phone: one with a visit coming, one ending, one gone quiet. */
 async function suggested(branchId: string, today: string): Promise<Suggested[]> {
@@ -26,6 +28,11 @@ async function suggested(branchId: string, today: string): Promise<Suggested[]> 
     seen.add(row.clientId);
     picks.push({ clientId: row.clientId, name: row.clientName, note });
   };
+  const late = await phoneLateVisit(db, user, branchId);
+  if (late) {
+    const day = lowerFirst(relativeDay(istDay(late.startsAt), today));
+    add(late, `Visit ${day} at ${clock(late.startsAt)}: changing it now shows the fee`);
+  }
   const active = await packageBoard(db, user, { branchId, tab: 'active', today, limit: 60 });
   const coming = active.rows.find((row) => row.nextVisit !== null && row.left > 2);
   add(

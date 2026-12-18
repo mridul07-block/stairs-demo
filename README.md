@@ -16,6 +16,7 @@ pnpm install
 pnpm db:start        # local Supabase database in Docker (its own ports, 553xx)
 cp .env.example .env.local   # then fill the keys from: pnpm db:status
 pnpm demo:users --target local   # five branches and six logins; passwords land in .secrets/
+pnpm demo:reset --target local   # the sample clinic: clients, visits, packages, chats, ads
 pnpm dev             # http://127.0.0.1:3100
 ```
 
@@ -28,10 +29,27 @@ Check it: <http://127.0.0.1:3100/api/health> should answer `"database":"ok"`.
 | `pnpm dev` | Run the app at port 3100 |
 | `pnpm verify` | Formatting, lint, type check and tests, in that order |
 | `pnpm test` | Tests only |
+| `pnpm test:db` | Tests that need the local database (booking, packages, WhatsApp, settings) |
+| `pnpm build` | Build the app the way Vercel does |
 | `pnpm db:start` / `pnpm db:stop` | Start or stop the local database |
 | `pnpm db:reset` | Empty the local database and apply every migration again |
 | `pnpm db:generate` | Turn a change in `src/db/schema` into a migration file |
 | `pnpm demo:users --target local` | Create the branches and the six demo logins (add `--new-passwords` to change passwords) |
+| `pnpm demo:reset --target local` | Rebuild the whole sample clinic around today. Run it on the morning of a meeting. Add `--at "2027-01-12 10:20"` to pretend it is that moment |
+| `pnpm whatsapp:setup <step>` | Connect a real WhatsApp number: `key`, `flows --url …`, `templates --target …`, `check` |
+
+Commands that write to a database need `--target local` or `--target hosted`, so the online copy is never changed by accident.
+
+## Showing it without WhatsApp
+
+**WhatsApp test phone** (in the owner's menu) plays the whole WhatsApp journey inside the app: a new person from an ad, a client booking or changing a visit, the fee warning, the owner's evening summary. It runs the same steps a real phone does and sends nothing to anyone.
+
+## Guides
+
+| Guide | For |
+|---|---|
+| [docs/runbooks/going-online.md](docs/runbooks/going-online.md) | Putting the demo on the internet (Supabase and Vercel), click by click |
+| [docs/runbooks/whatsapp.md](docs/runbooks/whatsapp.md) | Connecting a real WhatsApp number through Meta, and the timed jobs |
 
 ## Folders
 
@@ -49,4 +67,8 @@ Check it: <http://127.0.0.1:3100/api/health> should answer `"database":"ok"`.
 
 ## Hosting
 
-Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and sign-in. Nothing is online yet; that happens at build step 8.
+Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and sign-in. Nothing is online yet: [docs/runbooks/going-online.md](docs/runbooks/going-online.md) has the steps, and the two accounts are yours to sign in to.
+
+## Optional: a second opinion for the assistant
+
+The WhatsApp assistant understands messages with word rules. If `ANTHROPIC_API_KEY` is set, a message the rules cannot place is also shown to a Claude model, which may only pick one of the assistant's fixed choices. Names, phone numbers, emails and links are removed first, urgent messages never go, and without the key nothing changes.

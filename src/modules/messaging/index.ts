@@ -92,6 +92,7 @@ export {
   isPhoneId,
   newPhoneId,
   phoneAds,
+  phoneLateVisit,
   phoneChat,
   phoneName,
   SEND_NOW,

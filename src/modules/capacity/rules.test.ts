@@ -5,11 +5,14 @@ import {
   branchNeed,
   fullPct,
   hoursText,
+  notesWords,
   painChange,
   painText,
+  painWords,
   rateOf,
   rateText,
   staffNeeded,
+  startDials,
   suggest,
   weekNeed,
   type BranchLoad,
@@ -306,5 +309,37 @@ describe('the suggestion', () => {
     const all = [koramangala, indiranagar, ulsoor, newBel, whitefield];
     expect(suggest(all, 100).kind).toBe('ads');
     expect(suggest(all, 50).kind).toBe('hire');
+  });
+});
+
+describe('words beside a person', () => {
+  const rules = { fewClients: 5, fewVisits: 10 };
+
+  it('writes the pain change, or says why there is none', () => {
+    expect(painWords({ painDrop: { total: 21, clients: 10 } }, rules)).toBe('2.1 lower');
+    expect(painWords({ painDrop: { total: 6, clients: 3 } }, rules)).toBe('too few visits');
+    expect(painWords({ painDrop: { total: 0, clients: 0 } }, rules)).toBe('not recorded');
+    expect(painWords({ painDrop: null }, rules)).toBe('not recorded');
+  });
+
+  it('says "none expected" for someone whose visits need no note', () => {
+    expect(notesWords({ notesOnTime: { part: 0, of: 0 }, workedMin: 600 }, rules)).toBe(
+      'none expected',
+    );
+    expect(notesWords({ notesOnTime: { part: 18, of: 20 }, workedMin: 600 }, rules)).toBe('90%');
+    expect(notesWords({ notesOnTime: { part: 0, of: 0 }, workedMin: 0 }, rules)).toBe(
+      'too few visits',
+    );
+  });
+});
+
+describe('where the sliders start', () => {
+  it('starts at the target from Settings, with as many leads as lately', () => {
+    expect(startDials(80)).toEqual({ targetPct: 80, leadsChangePct: 0 });
+  });
+
+  it('keeps the target inside what the slider can show', () => {
+    expect(startDials(20).targetPct).toBe(50);
+    expect(startDials(140).targetPct).toBe(100);
   });
 });

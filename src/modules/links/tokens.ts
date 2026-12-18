@@ -8,7 +8,7 @@ import type { CLIENT_LINK_PURPOSES } from '@/db/schema';
  */
 export type LinkPurpose = (typeof CLIENT_LINK_PURPOSES)[number];
 
-/** How long a link stays open, in days. Should become settings. */
+/** How long a link stays open, in days, until Settings says otherwise. */
 export const LINK_DAYS: Record<LinkPurpose, number> = { intake: 7, plan: 90 };
 
 const DAY_MS = 86_400_000;
@@ -40,8 +40,8 @@ export function linkPath(token: string): string {
   return `/p/${token}`;
 }
 
-export function expiryFor(purpose: LinkPurpose, now: Date): Date {
-  return new Date(now.getTime() + LINK_DAYS[purpose] * DAY_MS);
+export function expiryFor(purpose: LinkPurpose, now: Date, days = LINK_DAYS[purpose]): Date {
+  return new Date(now.getTime() + days * DAY_MS);
 }
 
 /** A link opens until it expires or has been used up. */

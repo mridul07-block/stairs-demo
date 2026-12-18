@@ -13,6 +13,23 @@
   min-width: 13rem;
 }
 
+/* Each branch with its next free time. */
+.team-room li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 1.25rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.team-room li:first-child {
+  border-top: 0;
+}
+.team-room b {
+  text-align: right;
+  font-weight: 650;
+}
+
 /* The two sliders. */
 .dial-row {
   display: grid;
@@ -76,6 +93,12 @@
 }
 
 @media (max-width: 820px) {
+  .team-room li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .team-room b {
+    text-align: left;
+  }
   .dial-row {
     grid-template-columns: minmax(0, 1fr);
   }

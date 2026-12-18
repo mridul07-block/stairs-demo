@@ -10,6 +10,15 @@ export const HUE = {
   grey: '#B4BFCA',
 } as const;
 
+/** The same colours by the kind of service, as the database names the kinds. */
+export const KIND_HUE: Record<string, string> = {
+  physio: HUE.phy,
+  massage: HUE.mas,
+  strength: HUE.str,
+  running: HUE.run,
+  nutrition: HUE.ink,
+};
+
 export { ChartPanel, type ChartPanelProps, type ChartTable } from './chart-panel';
 export { Columns, type ColumnItem, type ColumnLimit, type ColumnsProps } from './columns';
 export {

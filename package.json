@@ -29,6 +29,7 @@
     "test:db": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.db.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
     "@base-ui/react": "1.9.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.2",

@@ -169,7 +169,7 @@ export interface JudgedAd extends AdFigures {
  * "poor value", and an ad that was paid for and sold nothing has "no buyers".
  * The cheapest client comes first and ads without buyers last.
  */
-export function judgeAds(ads: readonly AdFigures[]): JudgedAd[] {
+export function judgeAds(ads: readonly AdFigures[], dearer = CLEARLY_DEARER): JudgedAd[] {
   const spending = ads.filter((item) => item.spendPaise > 0);
   const costs = spending
     .map((item) => costEach(item.spendPaise, item.paid))
@@ -183,7 +183,7 @@ export function judgeAds(ads: readonly AdFigures[]): JudgedAd[] {
     else if (clientCostPaise === null || bestCost === null) verdict = 'none';
     else if (spending.length === 1) verdict = 'alone';
     else if (clientCostPaise === bestCost) verdict = 'best';
-    else if (clientCostPaise >= bestCost * CLEARLY_DEARER) verdict = 'poor';
+    else if (clientCostPaise >= bestCost * dearer) verdict = 'poor';
     else verdict = 'fair';
     return {
       ...item,

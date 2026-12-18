@@ -206,7 +206,13 @@ export const EXERCISES = [
   ['Band pull-apart', 'Hold a band at chest height and pull it apart with straight arms.'],
   ['Chin tuck', 'Sit tall, draw your chin straight back, hold, release.'],
   ['Calf stretch', 'Hands on a wall, one leg back with the heel down, hold.'],
+  ['Clamshell', 'Lie on your side with knees bent, lift the top knee, feet together.'],
+  ['Single-leg balance', 'Stand on one leg near a wall, hold steady, then swap.'],
+  ['Wrist curl', 'Forearm on a table, palm up, lift a light weight with the wrist, lower slowly.'],
+  ['Forearm stretch', 'Arm straight in front, palm down, ease the hand back, hold.'],
 ] as const;
+
+type ExerciseName = (typeof EXERCISES)[number][0];
 
 export const NEEDS = {
   physio: [
@@ -230,6 +236,93 @@ export const NEEDS = {
   massage: ['Recovery after long runs', 'Tight shoulders', 'Recovery between races'],
   running: ['Training for a half marathon', 'First 10K', 'Running faster'],
 } as const;
+
+/**
+ * What goes with each physiotherapy need, so one client's form, exercises and notes tell the
+ * same story. Areas use the keys of the body picture; "worse" uses the form's own choices.
+ */
+export const CARE: Record<
+  (typeof NEEDS.physio)[number],
+  {
+    areas: readonly string[];
+    worse: readonly string[];
+    goals: readonly string[];
+    exercises: readonly ExerciseName[];
+    history?: string;
+    runner?: true;
+  }
+> = {
+  'Left knee pain, runner': {
+    areas: ['left_knee'],
+    worse: ['Running', 'Stairs'],
+    goals: ['Run without pain', 'Run 10 km again'],
+    exercises: ['Wall sit', 'Step-down', 'Glute bridge', 'Side-lying leg lift'],
+    runner: true,
+  },
+  'Lower back pain': {
+    areas: ['lower_back'],
+    worse: ['Sitting for long', 'Bending', 'Lifting'],
+    goals: ['Work a full day without pain', 'Lift without pain'],
+    exercises: ['Bird dog', 'Glute bridge', 'Side-lying leg lift'],
+  },
+  'Shoulder pain': {
+    areas: ['right_shoulder'],
+    worse: ['Lifting', 'Lying down', 'Sport or exercise'],
+    goals: ['Reach overhead without pain', 'Get back to sport'],
+    exercises: ['Shoulder blade squeeze', 'Band pull-apart'],
+  },
+  'Neck pain, desk job': {
+    areas: ['neck'],
+    worse: ['Sitting for long'],
+    goals: ['Work a full day without pain'],
+    exercises: ['Chin tuck', 'Shoulder blade squeeze', 'Band pull-apart'],
+  },
+  'After knee surgery': {
+    areas: ['right_knee'],
+    worse: ['Stairs', 'Walking'],
+    goals: ['Walk without a limp', 'Get back to sport'],
+    exercises: ['Wall sit', 'Heel raises', 'Glute bridge', 'Step-down'],
+    history: 'Knee operation earlier this year',
+  },
+  'Tennis elbow': {
+    areas: ['right_elbow'],
+    worse: ['Lifting', 'Sport or exercise'],
+    goals: ['Play without pain', 'Grip without pain'],
+    exercises: ['Wrist curl', 'Forearm stretch'],
+  },
+  'Ankle sprain': {
+    areas: ['left_ankle'],
+    worse: ['Walking', 'Stairs', 'Running'],
+    goals: ['Walk without pain', 'Get back to sport'],
+    exercises: ['Heel raises', 'Single-leg balance', 'Calf stretch'],
+  },
+  'Hip pain when running': {
+    areas: ['right_hip'],
+    worse: ['Running'],
+    goals: ['Run without pain'],
+    exercises: ['Glute bridge', 'Clamshell', 'Side-lying leg lift'],
+    runner: true,
+  },
+  'Heel pain': {
+    areas: ['left_ankle'],
+    worse: ['Standing for long', 'Walking'],
+    goals: ['Walk without pain', 'Stand through a work day'],
+    exercises: ['Calf stretch', 'Heel raises'],
+  },
+  'Wrist pain': {
+    areas: ['right_wrist'],
+    worse: ['Lifting', 'Sport or exercise'],
+    goals: ['Work without pain', 'Lift without pain'],
+    exercises: ['Wrist curl', 'Forearm stretch'],
+  },
+};
+
+/** What people who tapped each ad came for, when they came for physiotherapy. */
+export const AD_NEEDS: Record<'KNEE' | 'DESK' | 'F2R', readonly (typeof NEEDS.physio)[number][]> = {
+  KNEE: ['Left knee pain, runner'],
+  DESK: ['Lower back pain', 'Neck pain, desk job'],
+  F2R: ['Left knee pain, runner', 'Hip pain when running', 'Heel pain'],
+};
 
 export const FIRST_NAMES = [
   'Aarav',

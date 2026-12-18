@@ -12,6 +12,7 @@ import {
   type Actor,
 } from '@/modules/access';
 import { audit } from '@/modules/audit';
+import { loadSettings } from '@/modules/settings';
 import {
   expiryFor,
   hashToken,
@@ -73,6 +74,8 @@ export interface NewLink {
   /** `/p/<token>` */
   path: string;
   expiresAt: Date;
+  /** How many days it works for. */
+  days: number;
 }
 
 /**
@@ -90,7 +93,9 @@ export async function createLink(
   assertActor(actor, action);
   await assertInReach(db, actor, input.clientId, action);
   const token = newToken();
-  const expiresAt = expiryFor(input.purpose, now);
+  const settings = await loadSettings(db);
+  const days = settings[input.purpose === 'intake' ? 'links.intake_days' : 'links.plan_days'];
+  const expiresAt = expiryFor(input.purpose, now, days);
   const [row] = await db
     .insert(clientLink)
     .values({
@@ -106,7 +111,7 @@ export async function createLink(
     clientId: input.clientId,
     purpose: input.purpose,
   });
-  return { linkId: row.id, token, path: linkPath(token), expiresAt };
+  return { linkId: row.id, token, path: linkPath(token), expiresAt, days };
 }
 
 export interface OpenLink {

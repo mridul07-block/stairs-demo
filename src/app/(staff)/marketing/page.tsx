@@ -20,6 +20,7 @@ import {
   whatToDo,
   type JudgedAd,
 } from '@/modules/marketing';
+import { getSettings } from '@/modules/settings';
 import { ChartPanel, Funnel, Pairs, whole, type ChartTable } from '@/ui/charts';
 import { PageHead } from '@/ui/page-head';
 
@@ -50,10 +51,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const user = await requireAction('marketing.view');
   const params = await searchParams;
   const days = periodOf(one(params.days));
-  const report = await marketingReport(appDb(), user, { days });
+  const [report, settings] = await Promise.all([
+    marketingReport(appDb(), user, { days }),
+    getSettings(),
+  ]);
   const { funnel, period } = report;
   const steps = funnelSteps(funnel);
-  const ads = judgeAds(report.ads);
+  const ads = judgeAds(report.ads, settings['marketing.dearer_pct'] / 100);
   const advice = whatToDo(ads, report.sources);
   const anyAds = funnel.spendPaise > 0 || funnel.chats > 0;
   const anyLeads = report.sources.some((row) => row.leads > 0);

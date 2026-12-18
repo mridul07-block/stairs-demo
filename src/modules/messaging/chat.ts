@@ -7,9 +7,12 @@ import { serverEnv } from '@/lib/env';
 import { UserError } from '@/lib/result';
 import { actorStaffId, assertActor, SYSTEM, type Actor } from '@/modules/access';
 import { audit } from '@/modules/audit';
+import { loadSettings } from '@/modules/settings';
 import { decide } from './bot';
+import { classifierOn, secondOpinion } from './classifier';
 import { markEventDone, recordEvent } from './events';
 import type { InboundContent, InboundEvent, InboundMessage, InboundStatus } from './inbound';
+import { adCodeIn, isUrgent, type Intent } from './intent';
 import { shownText, wireOf, type Outgoing } from './outgoing';
 import { chatById, contextFor, isSimulated, openChat, type Chat } from './people';
 import { sendToWhatsApp } from './transport';
@@ -174,6 +177,15 @@ export async function receive(
   event: InboundMessage,
   now = new Date(),
 ): Promise<{ chatId: string; replies: number } | null> {
+  // The optional AI second opinion is asked before the transaction opens, so no database lock is
+  // ever held while waiting on another service. Urgent messages never go to it.
+  let hint: Intent | null = null;
+  if (event.content.type === 'text' && classifierOn()) {
+    const words = (await loadSettings(db))['bot.emergency_words'];
+    if (!isUrgent(event.content.text, words) && !adCodeIn(event.content.text)) {
+      hint = await secondOpinion(event.content.text, event.from.name ?? null);
+    }
+  }
   const outcome = await db.transaction(async (tx) => {
     const text = event.content.type === 'text' ? event.content.text : undefined;
     const chat = await openChat(tx, event.from, { referral: event.referral, text }, now);
@@ -204,7 +216,7 @@ export async function receive(
       .where(eq(conversation.id, chat.id));
     if (chat.state !== 'bot') return { chat, stored: [] as Stored[] };
 
-    const decision = decide(await contextFor(tx, chat, now), event.content);
+    const decision = decide({ ...(await contextFor(tx, chat, now)), hint }, event.content);
     if (chat.leadId && (decision.lead || decision.qualified)) {
       await tx
         .update(lead)

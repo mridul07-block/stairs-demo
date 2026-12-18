@@ -598,3 +598,9 @@ a.name:hover strong {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The read-only care panels on the desk's client page. */
+.care-title {
+  margin: 1.6rem 0 0.8rem;
+  font-size: 1.25rem;
+}

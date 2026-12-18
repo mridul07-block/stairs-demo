@@ -43,6 +43,8 @@ export interface BotContext {
   branches: { id: string; slug: string; name: string; address: string | null }[];
   services: { key: string; name: string; pricePaise: number; bookable: boolean }[];
   settings: Pick<Settings, 'bot.answer_hours' | 'bot.handoff_line' | 'bot.emergency_words'>;
+  /** A label from the optional AI second opinion, used only where the word rules say "unknown". */
+  hint?: Intent | null;
 }
 
 export interface Decision {
@@ -209,11 +211,16 @@ function clientMenu(context: BotContext, greet: boolean): Outgoing {
   return { kind: 'buttons', body: lines.join(' '), buttons: [...TEXT.menu] };
 }
 
+/** The word rules' answer, or the second opinion where they had none. */
+function withHint(intent: Intent, context: BotContext): Intent {
+  return intent === 'unknown' && context.hint ? context.hint : intent;
+}
+
 function decideForClient(context: BotContext, content: InboundContent): Decision {
   const client = context.client;
   if (!client) return { say: [] };
   const pressed = content.type === 'button' || content.type === 'list' ? content.id : null;
-  const intent = content.type === 'text' ? intentOf(content.text) : 'unknown';
+  const intent = content.type === 'text' ? withHint(intentOf(content.text), context) : 'unknown';
 
   if (pressed === 'menu.book' || intent === 'book') return { say: [bookForm] };
   if (pressed === 'menu.change' || intent === 'change') {
@@ -253,7 +260,7 @@ function decideForNewPerson(context: BotContext, content: InboundContent): Decis
     (pressed ? pressedAnswer(pressed, context) : null) ??
     (text && open ? typedAnswer(text, open, context) : null);
   const answers = { ...known, ...answered };
-  const intent = text && !answered ? intentOf(text) : 'unknown';
+  const intent = text && !answered ? withHint(intentOf(text), context) : 'unknown';
 
   if (intent === 'person') {
     return { say: [{ kind: 'text', body: context.settings['bot.handoff_line'] }], handOff: true };

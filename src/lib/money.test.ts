@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lakh, rupees, toPaise } from './money';
+import { lakh, paiseFromTyped, rupees, toPaise } from './money';
 
 describe('money', () => {
   it('writes rupees with Indian grouping and no paise unless there are some', () => {
@@ -16,5 +16,15 @@ describe('money', () => {
 
   it('turns rupees into whole paise', () => {
     expect(toPaise(1499.5)).toBe(149950);
+  });
+
+  it('reads rupees as a person types them', () => {
+    expect(paiseFromTyped('600')).toBe(60_000);
+    expect(paiseFromTyped('₹ 1,499.50')).toBe(149_950);
+    expect(paiseFromTyped('0')).toBe(0);
+    expect(paiseFromTyped('')).toBeNull();
+    expect(paiseFromTyped('-5')).toBeNull();
+    expect(paiseFromTyped('12.345')).toBeNull();
+    expect(paiseFromTyped('a lot')).toBeNull();
   });
 });

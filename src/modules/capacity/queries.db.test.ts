@@ -6,13 +6,14 @@ import { addDays, atIst, istDay, mondayOf, weekdayOf } from '@/lib/ist';
 import { AccessDeniedError } from '@/modules/access';
 import { testUser } from '@/modules/access/testing';
 import {
+  branchAverage,
   branchFullness,
   forecastInputs,
   nextFreeTimes,
   personFigures,
   teamFigures,
 } from './queries';
-import { fullPct } from './rules';
+import { averageFigures, fullPct } from './rules';
 
 /**
  * The Team figures against sums written a second, simpler way. Reads only: nothing is added,
@@ -253,6 +254,41 @@ describe.skipIf(!local)('team figures, against the database', () => {
         personFigures(db, testUser(role, [koramangala], physio.id), physio.id, 30, now),
       ).rejects.toBeInstanceOf(AccessDeniedError);
     }
+  });
+
+  it('the branch average is the Team screen\u2019s own, and a physio may read it for their branch', async () => {
+    const koramangala = await branchOf('koramangala');
+    const whitefield = await branchOf('whitefield');
+    const team = await teamFigures(db, owner, koramangala, 30, now);
+    const physio = team.find((person) => person.title === 'Physiotherapist');
+    if (!physio) throw new Error('Fill the database first: pnpm demo:reset');
+
+    const forOwner = await branchAverage(db, owner, koramangala, 30, now);
+    expect(forOwner.people).toBe(team.length);
+    expect(forOwner.figures).toEqual(averageFigures(team.map((person) => person.figures)));
+
+    const asPhysio = testUser('physio', [koramangala], physio.id);
+    expect(await branchAverage(db, asPhysio, koramangala, 30, now)).toEqual(forOwner);
+    await expect(branchAverage(db, asPhysio, whitefield, 30, now)).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+
+    const asCoach = testUser('coach', [koramangala]);
+    expect(await branchAverage(db, asCoach, koramangala, 30, now)).toEqual(forOwner);
+
+    for (const role of ['front_desk', 'marketing'] as const) {
+      await expect(
+        branchAverage(db, testUser(role, [koramangala]), koramangala, 30, now),
+      ).rejects.toBeInstanceOf(AccessDeniedError);
+    }
+    // With too few people an average would give a colleague away, so none is given.
+    const few = await branchAverage(db, owner, koramangala, 30, now, {
+      bookAgainDays: 14,
+      noteHours: 24,
+      noteKinds: ['physio', 'strength'],
+      fewPeople: team.length + 1,
+    });
+    expect(few).toEqual({ people: team.length, figures: null });
   });
 
   it('the forecast starts from next Monday, a usual recent week and recent leads', async () => {

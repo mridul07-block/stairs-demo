@@ -39,6 +39,8 @@ import {
   EXERCISES,
   FIRST_NAMES,
   LAST_NAMES,
+  AD_NEEDS,
+  CARE,
   NEEDS,
   PACKAGES,
   SERVICES,
@@ -342,6 +344,12 @@ export function buildDemo(input: BuildInput) {
 
   // ---- Walk the booked hours in time order ----
   const clients: Row<typeof client>[] = [];
+  /** Each client's need, so their form, exercises and notes fit it. */
+  const needOf = new Map<string, string>();
+  const careFor = (clientId: string) => {
+    const need = needOf.get(clientId);
+    return need && need in CARE ? CARE[need as keyof typeof CARE] : null;
+  };
   const clientPackages: Row<typeof clientPackage>[] = [];
   const appointments: Row<typeof appointment>[] = [];
   const credits: (Row<typeof creditEntry> & { createdAt: Date })[] = [];
@@ -432,16 +440,6 @@ export function buildDemo(input: BuildInput) {
     source = rng.weighted(SOURCES),
   ) => {
     const id = rng.uuid();
-    const need = rng.pick(NEEDS[kind]);
-    clients.push({
-      id,
-      fullName: nextName(),
-      homeBranchId: place,
-      source,
-      need,
-      createdAt: firstAt,
-      updatedAt: firstAt,
-    });
     const adCode =
       source !== 'meta_ad'
         ? null
@@ -454,6 +452,18 @@ export function buildDemo(input: BuildInput) {
                 ['F2R', 16],
               ] as const)
             : 'F2R';
+    // Someone who tapped an ad came for what the ad was about.
+    const need = kind === 'physio' && adCode ? rng.pick(AD_NEEDS[adCode]) : rng.pick(NEEDS[kind]);
+    needOf.set(id, need);
+    clients.push({
+      id,
+      fullName: nextName(),
+      homeBranchId: place,
+      source,
+      need,
+      createdAt: firstAt,
+      updatedAt: firstAt,
+    });
     const journey = {
       clientId: id,
       branchId: place,
@@ -727,17 +737,30 @@ export function buildDemo(input: BuildInput) {
                   plan: 'Twice a week for five weeks, with home exercises',
                 }
               : {
-                  done: rng.pick([
-                    'Hands-on work and progressed exercises',
-                    'Loaded strength work, added one set',
-                    'Mobility, then running drills',
-                    'Reviewed home exercises, added one',
-                  ]),
-                  next: rng.pick([
-                    'Same again, add load',
-                    'Start jogging intervals',
-                    'Check in a week',
-                  ]),
+                  done: rng.pick(
+                    person.kind !== 'physio'
+                      ? [
+                          'Full-body strength session, steady effort',
+                          'Lower-body strength, added load',
+                          'Loaded strength work, added one set',
+                        ]
+                      : careFor(clientId)?.runner
+                        ? [
+                            'Hands-on work and progressed exercises',
+                            'Mobility, then running drills',
+                            'Loaded strength work, added one set',
+                          ]
+                        : [
+                            'Hands-on work and progressed exercises',
+                            'Loaded strength work, added one set',
+                            'Reviewed home exercises, added one',
+                          ],
+                  ),
+                  next: rng.pick(
+                    person.kind === 'physio' && careFor(clientId)?.runner
+                      ? ['Same again, add load', 'Start jogging intervals', 'Check in a week']
+                      : ['Same again, add load', 'Check in a week', 'Add one exercise'],
+                  ),
                 },
             createdAt: written,
             updatedAt: written,
@@ -780,24 +803,21 @@ export function buildDemo(input: BuildInput) {
         journey.stage = 'came_in';
         const painStart = rng.int(5, 8);
         if (person.kind === 'physio') {
+          const care = careFor(clientId);
           intakes.push({
             clientId,
             appointmentId: id,
             answers: {
-              areas: [
-                rng.pick([
-                  'left_knee',
-                  'right_knee',
-                  'lower_back',
-                  'right_shoulder',
-                  'neck',
-                  'left_ankle',
-                ]),
-              ],
-              since: rng.pick(['1 week', '3 weeks', '2 months', '6 months']),
-              worse: rng.pick(['Running', 'Sitting for long', 'Stairs', 'Lifting']),
-              history: 'Nothing to report',
-              goal: rng.pick(['Run without pain', 'Work without pain', 'Get back to sport']),
+              areas: [...(care?.areas ?? ['lower_back'])],
+              since: rng.pick([
+                '1 to 2 weeks',
+                '3 to 6 weeks',
+                '2 to 6 months',
+                'More than 6 months',
+              ]),
+              worse: rng.pick(care?.worse ?? ['Sitting for long']),
+              history: care?.history ?? 'Nothing to report',
+              goal: rng.pick(care?.goals ?? ['Work without pain']),
             },
             pain: painStart,
             warningSigns: rng.chance(0.02) ? ['Numbness or tingling'] : [],
@@ -835,7 +855,11 @@ export function buildDemo(input: BuildInput) {
           });
           if (name.startsWith('Fit2Run')) pool.push({ clientId, pack: bought, last: new Map() });
           if (person.kind === 'physio') {
-            for (const item of rng.shuffle(exercises).slice(0, rng.int(2, 3))) {
+            const fitting = careFor(clientId)?.exercises as readonly string[] | undefined;
+            const choice = fitting
+              ? exercises.filter((item) => fitting.includes(item.name))
+              : exercises;
+            for (const item of rng.shuffle(choice).slice(0, rng.int(2, 3))) {
               clientExercises.push({
                 clientId,
                 exerciseId: item.id ?? '',

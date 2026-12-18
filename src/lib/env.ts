@@ -53,6 +53,12 @@ const serverEnvSchema = z.object({
   WHATSAPP_CHANGE_FLOW_ID: optionalText(),
   /** "true" while the forms are still drafts at Meta (before a business is verified). */
   WHATSAPP_FLOWS_DRAFT: optionalText(z.string().regex(/^(true|false)$/)),
+  /** Demo only. "true" plays the front desk's part: as the clock passes a visit it is checked in,
+   * started and finished, so the sample day never fills with "Late". Off in a real clinic. */
+  DEMO_PLAY_DAY: optionalText(z.string().regex(/^(true|false)$/)),
+  /** Optional. With it, the WhatsApp assistant asks an AI model about messages its own word rules
+   * cannot place. Without it, the assistant works on the word rules alone. */
+  ANTHROPIC_API_KEY: optionalText(),
   /** WhatsApp: our public number for wa.me links; digits only, country code first, no plus. */
   WHATSAPP_PUBLIC_NUMBER: optionalText(z.string().regex(/^[1-9]\d{6,14}$/)),
   /** The owner's own WhatsApp number, digits only with the country code, for the evening summary. */

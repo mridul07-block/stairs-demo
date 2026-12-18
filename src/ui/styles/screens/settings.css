@@ -1,1 +1,301 @@
-/* settings screens. */
+/* Settings: rules, branches, services and prices, the team, weekly hours and time off. */
+
+.set-intro {
+  margin: -0.4rem 0 1rem;
+}
+.set-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.set-bar .chips {
+  margin: 0;
+}
+
+/* Rules: what the rule is, its value now, whether it has been changed, and the way to change it. */
+.set-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name value act'
+    'name state act';
+  gap: 0.15rem 1.5rem;
+  align-items: start;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.set-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.set-list li:last-child {
+  padding-bottom: 0;
+}
+.set-list li.long {
+  grid-template-areas:
+    'name name act'
+    'value value act'
+    'state state act';
+}
+.set-name {
+  grid-area: name;
+}
+.set-value {
+  grid-area: value;
+  overflow-wrap: anywhere;
+}
+.long .set-value {
+  font-weight: 400;
+  white-space: pre-line;
+  max-width: 70ch;
+}
+.set-state {
+  grid-area: state;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.set-list .btn {
+  grid-area: act;
+  align-self: center;
+}
+
+/* Tables: the first cell names the row; the rest are short facts about it. */
+.set-table td {
+  vertical-align: top;
+}
+.set-table td:first-child strong {
+  display: block;
+}
+/* A fact of two or three words stays on one line. */
+.set-table td.set-short {
+  white-space: nowrap;
+}
+.set-table tr.off td {
+  color: var(--muted);
+}
+.set-lines {
+  display: grid;
+  gap: 0.25rem;
+}
+.set-away {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+}
+.set-away .field-error {
+  flex-basis: 100%;
+}
+.set-acts {
+  display: grid;
+  gap: 0.4rem;
+}
+.hours-table td:first-child {
+  min-width: 13rem;
+}
+
+/* Forms in the side panel. */
+.set-form textarea {
+  font: inherit;
+  color: inherit;
+  font-weight: 400;
+  width: 100%;
+  min-height: 4.5rem;
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  background: var(--surface);
+  padding: 0.55rem 0.75rem;
+  resize: vertical;
+}
+.set-legend {
+  padding: 0;
+  font-weight: 650;
+}
+.set-form .choices .set-legend {
+  margin-bottom: 0.4rem;
+}
+.set-start {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.set-start-value {
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.set-pin,
+.set-checks {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.set-pin legend,
+.set-checks legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+}
+.set-pin .note {
+  margin-top: 0.4rem;
+}
+.set-checks .check {
+  min-height: 2.5rem;
+  font-weight: 400;
+}
+.set-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.set-pair label,
+.week-times label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 400;
+  min-width: 0;
+}
+.set-pair label span,
+.week-times label span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+.set-pair input,
+.week-times input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The working week: one block per day, one line per stretch of work. */
+.week {
+  display: grid;
+  gap: 0.6rem;
+}
+.week > li {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.week > li > .btn {
+  justify-self: start;
+}
+.week-day {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.week-day span {
+  color: var(--muted);
+}
+.week-row {
+  display: grid;
+  gap: 0.4rem;
+}
+.week-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+.week-times label {
+  flex: 1 1 6.5rem;
+}
+.week-times input {
+  padding: 0 0.5rem;
+}
+.week-times .round {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Narrower than a wide desk: each row of a table becomes a block of labelled lines. */
+@media (max-width: 1100px) {
+  .set-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .set-table,
+  .set-table tbody,
+  .set-table tr,
+  .set-table td {
+    display: block;
+  }
+  .set-table tr {
+    padding: 0.7rem 0.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .set-table tr:first-child {
+    border-top: 0;
+  }
+  .set-table td {
+    border: 0;
+    padding: 0.15rem 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .set-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+  .set-table td:last-child:not([data-label]) {
+    padding-top: 0.5rem;
+  }
+  .hours-table td:first-child {
+    min-width: 0;
+  }
+  .set-acts {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 820px) {
+  .set-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name act'
+      'value act'
+      'state act';
+    gap: 0.15rem 0.75rem;
+  }
+  .set-list li.long {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'value'
+      'state'
+      'act';
+  }
+  .set-list li.long .btn {
+    justify-self: start;
+    margin-top: 0.4rem;
+  }
+  .set-bar .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .set-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

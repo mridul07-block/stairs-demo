@@ -20,6 +20,7 @@ export { addFee } from './fees';
 export { walletOf, walletsOf, type WalletLine, type WalletPackage } from './queries';
 export { adjustSessions, sellPackage, takePayment, waiveFee, type Sold } from './service';
 export {
+  KIND_NAME,
   PACKAGE_TABS,
   packageBoard,
   type PackageBoard,

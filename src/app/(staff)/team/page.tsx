@@ -12,7 +12,8 @@ import {
   fullPct,
   hoursOf,
   nextFreeTimes,
-  painText,
+  notesWords,
+  painWords,
   rateText,
   teamFigures,
   type FreeTime,
@@ -58,13 +59,17 @@ export default async function Page() {
   const now = new Date();
   const today = istDay(now);
   const monday = mondayOf(today);
-  const rules = CAPACITY_DEFAULTS;
-  const [settings, full, free, forecast, team] = await Promise.all([
-    getSettings(),
+  const settings = await getSettings();
+  const rules = {
+    ...CAPACITY_DEFAULTS,
+    bookAgainDays: settings['team.book_again_days'],
+    noteHours: settings['team.note_hours'],
+  };
+  const [full, free, forecast, team] = await Promise.all([
     branchFullness(db, user, monday, KIND),
     nextFreeTimes(db, user, now, KIND),
     forecastInputs(db, user, now, KIND),
-    teamFigures(db, user, branch.id, DAYS, now),
+    teamFigures(db, user, branch.id, DAYS, now, rules),
   ]);
   const target = settings['capacity.target_fullness_pct'];
   const week = `${longDay(monday)} to ${longDay(addDays(monday, 5))}`;
@@ -76,13 +81,8 @@ export default async function Page() {
   // Health data: the pain column is drawn only for someone who may read it.
   const showPain = can(user.role, 'health.read');
   const average = averageFigures(team.map((person) => person.figures));
-  const pain = (figures: PersonFigures): string =>
-    painText(figures.painDrop, rules.fewClients) ??
-    ((figures.painDrop?.clients ?? 0) === 0 ? 'not recorded' : 'too few visits');
-  const notes = (figures: PersonFigures): string =>
-    figures.notesOnTime.of === 0 && figures.workedMin > 0
-      ? 'none expected'
-      : rateText(figures.notesOnTime, rules.fewVisits);
+  const pain = (figures: PersonFigures): string => painWords(figures, rules);
+  const notes = (figures: PersonFigures): string => notesWords(figures, rules);
 
   return (
     <>
@@ -128,44 +128,30 @@ export default async function Page() {
           <section className="panel">
             <div className="panel-head">
               <div>
-                <h2>This week, branch by branch</h2>
+                <h2>Where is there room?</h2>
                 <p>
-                  Hours available are the roster less leave. Hours booked are visits that are not
-                  cancelled.
+                  The next free {SERVICE} time at each branch. Hours available are the roster less
+                  leave; hours booked are visits that are not cancelled.
                 </p>
               </div>
             </div>
-            <div className="table-wrap">
-              <table className="team-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Branch</th>
-                    <th scope="col">Hours available</th>
-                    <th scope="col">Hours booked</th>
-                    <th scope="col">How full</th>
-                    <th scope="col">Next free time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {full.map((row) => {
-                    const pct = fullPct(row.bookedMin, row.availableMin);
-                    return (
-                      <tr key={row.branchId}>
-                        <td data-label="Branch">
-                          <strong>{row.name}</strong>
-                        </td>
-                        <td data-label="Hours available">{whole(hoursOf(row.availableMin))}</td>
-                        <td data-label="Hours booked">{whole(hoursOf(row.bookedMin))}</td>
-                        <td data-label="How full">
-                          {pct}%<span>{aimWords(pct, target)}</span>
-                        </td>
-                        <td data-label="Next free time">{freeWords(free.get(row.branchId))}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ul className="team-room">
+              {full.map((row) => {
+                const pct = fullPct(row.bookedMin, row.availableMin);
+                return (
+                  <li key={row.branchId}>
+                    <span className="who">
+                      <strong>{row.name}</strong>
+                      <span>
+                        {whole(hoursOf(row.bookedMin))} of {whole(hoursOf(row.availableMin))} hours
+                        booked, {aimWords(pct, target)}
+                      </span>
+                    </span>
+                    <b>{freeWords(free.get(row.branchId))}</b>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         </div>
       )}

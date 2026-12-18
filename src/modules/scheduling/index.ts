@@ -1,6 +1,15 @@
 /** Working hours, free times, and the one path every booking takes. */
 export { freeStarts, insideWindows, spacedStarts, type Span } from './slots';
-export { nextStep, SHOWN, shownStatus, TONE_OF, type Shown, type Step, type Tone } from './status';
+export {
+  LATE_AFTER_MIN,
+  nextStep,
+  SHOWN,
+  shownStatus,
+  TONE_OF,
+  type Shown,
+  type Step,
+  type Tone,
+} from './status';
 export {
   BookingError,
   bookVisit,

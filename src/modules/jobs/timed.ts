@@ -13,6 +13,7 @@ import {
   type Nudge,
 } from '@/modules/messaging';
 import { loadSettings, type Settings } from '@/modules/settings';
+import { playDay } from './play-day';
 import { claimDue, enqueue, markDone, markFailed, type Claimed } from './queue';
 
 /**
@@ -152,6 +153,8 @@ export async function runDue(db: Db, now = new Date(), limit = 25) {
 }
 
 export async function tick(db: Db, now = new Date()) {
+  // Demo only: play the front desk's part first, so the evening summary counts a finished day.
+  const played = serverEnv().DEMO_PLAY_DAY === 'true' ? await playDay(db, now) : 0;
   const queued = await planTimed(db, now);
-  return { queued, ...(await runDue(db, now)) };
+  return { queued, ...(await runDue(db, now)), played };
 }

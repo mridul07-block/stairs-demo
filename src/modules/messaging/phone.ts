@@ -1,10 +1,11 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
-import { asc, desc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNotNull, lt } from 'drizzle-orm';
 import type { Db } from '@/db';
-import { ad, client, conversation, flowSession, message } from '@/db/schema';
+import { ad, appointment, client, conversation, flowSession, message } from '@/db/schema';
 import { istDay } from '@/lib/ist';
 import { UserError } from '@/lib/result';
+import { loadSettings } from '@/modules/settings';
 import { assertActor, assertCan, type Actor, type CurrentUser } from '@/modules/access';
 import { daySummary, summaryValues } from './day';
 import type { Outgoing } from './outgoing';
@@ -108,6 +109,39 @@ export async function phoneAds(db: Db, user: CurrentUser) {
     .from(ad)
     .where(isNotNull(ad.code))
     .orderBy(asc(ad.name));
+}
+
+/**
+ * A client of this branch whose next visit is already inside the notice period, so changing it
+ * shows the fee. Null when nobody has one. For the "late change" scene on the test phone.
+ */
+export async function phoneLateVisit(
+  db: Db,
+  user: CurrentUser,
+  branchId: string,
+  now = new Date(),
+): Promise<{ clientId: string; clientName: string; startsAt: Date } | null> {
+  assertCan(user, 'leads.work');
+  const settings = await loadSettings(db);
+  const from = new Date(now.getTime() + 60 * 60_000);
+  const until = new Date(now.getTime() + settings['cancel.notice_hours'] * 3_600_000);
+  if (until <= from) return null;
+  const [row] = await db
+    .select({ clientId: client.id, clientName: client.fullName, startsAt: appointment.startsAt })
+    .from(appointment)
+    .innerJoin(client, eq(client.id, appointment.clientId))
+    .where(
+      and(
+        eq(appointment.branchId, branchId),
+        eq(appointment.status, 'booked'),
+        isNotNull(appointment.clientPackageId),
+        gt(appointment.startsAt, from),
+        lt(appointment.startsAt, until),
+      ),
+    )
+    .orderBy(asc(appointment.startsAt))
+    .limit(1);
+  return row ?? null;
 }
 
 /** Opens the test phone as an existing client. Their chat is made the first time. */

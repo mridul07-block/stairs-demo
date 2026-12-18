@@ -22,6 +22,15 @@ import { getSettings } from '@/modules/settings';
  *   by the sessions in the line; a plan is worth its line price spread evenly over its days.
  */
 
+/** Each kind of service as it is named on a chart of money. */
+export const KIND_NAME: Record<string, string> = {
+  physio: 'Physiotherapy',
+  massage: 'Sports massage',
+  strength: 'Strength',
+  running: 'Running plans',
+  nutrition: 'Nutrition plans',
+};
+
 export const PACKAGE_TABS = ['active', 'ending', 'quiet', 'finished'] as const;
 export type PackageTab = (typeof PACKAGE_TABS)[number];
 
@@ -53,6 +62,8 @@ export interface PackageBoard {
   notRenewed: { count: number; valuePaise: number };
   /** What the sessions left on "gone quiet" packages are worth. */
   quietPaise: number;
+  /** What the "ends soon" packages cost when they were bought: what renewing them would bring. */
+  endingPaise: number;
   /** Live packages by the week their last day falls in, for the next 8 weeks. */
   endingByWeek: { weekStart: string; count: number; valuePaise: number }[];
   /** What is owed, by kind of service. */
@@ -187,6 +198,7 @@ export async function packageBoard(
     finished: number;
     owed: string;
     quiet_paise: string;
+    ending_paise: string;
     lapsed: number;
     lapsed_paise: string;
   }>(sql`${state}
@@ -196,6 +208,8 @@ export async function packageBoard(
            count(*) filter (where finished)::int as finished,
            coalesce(sum(owed_paise) filter (where live), 0) as owed,
            coalesce(sum(owed_paise) filter (where quiet), 0) as quiet_paise,
+           coalesce(sum(price_paise) filter (where live and expires_on <= ${endingBy}::date), 0)
+             as ending_paise,
            count(distinct client_id) filter (where finished and not renewed)::int as lapsed,
            coalesce(sum(price_paise) filter (where finished and not renewed), 0) as lapsed_paise
       from sorted`);
@@ -229,13 +243,6 @@ export async function packageBoard(
       join sorted s on s.id = v.client_package_id and s.live
      group by v.kind order by 2 desc`);
 
-  const KIND_NAME: Record<string, string> = {
-    physio: 'Physiotherapy',
-    massage: 'Sports massage',
-    strength: 'Strength',
-    running: 'Running plans',
-    nutrition: 'Nutrition plans',
-  };
   return {
     counts: {
       active: totals?.active ?? 0,
@@ -261,6 +268,7 @@ export async function packageBoard(
     owedPaise: Number(totals?.owed ?? 0),
     notRenewed: { count: totals?.lapsed ?? 0, valuePaise: Number(totals?.lapsed_paise ?? 0) },
     quietPaise: Number(totals?.quiet_paise ?? 0),
+    endingPaise: Number(totals?.ending_paise ?? 0),
     endingByWeek: [...weeks].map((row) => ({
       weekStart: row.week_start,
       count: row.count,

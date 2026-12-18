@@ -5,7 +5,7 @@ import { appDb } from '@/db';
 import type { Result } from '@/lib/result';
 import { UserError } from '@/lib/result';
 import { AccessDeniedError, attempt, type Actor } from '@/modules/access';
-import { createLink, LINK_DAYS, openLink, shareLink, type SharedLink } from '@/modules/links';
+import { createLink, openLink, shareLink, type SharedLink } from '@/modules/links';
 import { assertCares, intakeStart, type IntakeStart } from './queries';
 import { LINK_ENDED, type IntakeDraft, type NoteInput } from './rules';
 import { saveIntake, saveNote, saveNoteAndFinish } from './service';
@@ -36,7 +36,7 @@ export async function planLinkAction(clientId: string): Promise<Result<SharedLin
       createLink(tx, actor, { clientId: id, purpose: 'plan' }),
     );
     return {
-      message: `Plan link made. It works for ${LINK_DAYS.plan} days.`,
+      message: `Plan link made. It works for ${String(link.days)} days.`,
       data: await shareLink(link.path),
     };
   });

@@ -4,6 +4,7 @@ import { clockOf, istDay, longDay } from '@/lib/ist';
 import { rupees } from '@/lib/money';
 import { hrefWith, type SearchParams } from '@/lib/params';
 import { can, type CurrentUser } from '@/modules/access';
+import { intakeStatus } from '@/modules/care';
 import { walletOf } from '@/modules/packages';
 import { cancelVisitAction, stepVisitAction } from '@/modules/scheduling/actions';
 import { nextStep, SHOWN, visitDetail } from '@/modules/scheduling';
@@ -11,6 +12,7 @@ import { ActButton } from '@/ui/act';
 import { Icon } from '@/ui/icon';
 import { Sheet } from '@/ui/sheet';
 import { Wallet } from '@/ui/wallet';
+import { FormLink } from './form-link';
 import { PayForm } from './pay-form';
 
 /**
@@ -46,6 +48,11 @@ export async function VisitSheet({
   const open = visit.status === 'booked' || visit.status === 'arrived';
   const wallet = await walletOf(appDb(), visit.clientId, istDay(new Date()));
   const late = visit.status === 'booked' && visit.shown === 'late';
+  // Only whether the form is in, never what it says: the front desk does not read health answers.
+  const wantsForm = visit.tone === 'phy' && open && can(user.role, 'visits.step');
+  const formIn = wantsForm
+    ? ((await intakeStatus(appDb(), user, [visit.clientId])).get(visit.clientId) ?? false)
+    : false;
 
   return (
     <Sheet title={visit.clientName} closeHref={closeHref}>
@@ -148,6 +155,20 @@ export async function VisitSheet({
           amountPaise={visit.owesPaise}
           label={`${visit.serviceName}, not from a package`}
         />
+      ) : null}
+
+      {wantsForm ? (
+        <>
+          <h3>Form before the visit</h3>
+          {formIn ? (
+            <p className="note">Filled in. The physio can read it.</p>
+          ) : (
+            <>
+              <p className="note">Not filled in yet. It takes the client about two minutes.</p>
+              <FormLink clientId={visit.clientId} />
+            </>
+          )}
+        </>
       ) : null}
 
       <h3>Sessions</h3>

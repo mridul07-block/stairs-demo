@@ -39,7 +39,7 @@ export function nextStep(shown: Shown): { step: Step; label: string } | null {
 }
 
 /** Minutes after the start before a visit that has not been checked in is shown as late. */
-const LATE_AFTER_MIN = 10;
+export const LATE_AFTER_MIN = 10;
 
 export function shownStatus(
   visit: { status: string; source: string; startsAt: Date; createdAt: Date },

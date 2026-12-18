@@ -16,7 +16,7 @@ import {
   type PackageRow,
   type PackageTab,
 } from '@/modules/packages';
-import { ChartPanel, Columns, HUE, Ring } from '@/ui/charts';
+import { ChartPanel, Columns, HUE, KIND_HUE, Ring } from '@/ui/charts';
 import { Face } from '@/ui/face';
 import { Icon } from '@/ui/icon';
 import { PageHead } from '@/ui/page-head';
@@ -24,14 +24,6 @@ import { Sheet } from '@/ui/sheet';
 import { TypeForm } from './_parts/type-form';
 
 export const metadata: Metadata = { title: 'Packages' };
-
-const KIND_HUE: Record<string, string> = {
-  physio: HUE.phy,
-  massage: HUE.mas,
-  strength: HUE.str,
-  running: HUE.run,
-  nutrition: HUE.ink,
-};
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireAction('packages.view');

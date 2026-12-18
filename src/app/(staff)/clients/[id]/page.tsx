@@ -17,6 +17,7 @@ import { Wallet } from '@/ui/wallet';
 import { BookSheet } from '../../_visits/book-sheet';
 import { PayForm } from '../../_visits/pay-form';
 import { VisitSheet } from '../../_visits/visit-sheet';
+import { CareParts } from '../_parts/care-parts';
 import { ClientForm } from '../_parts/client-form';
 import { GiveForm } from '../_parts/give-form';
 import { SellForm } from '../_parts/sell-form';
@@ -428,6 +429,7 @@ export default async function Page({
           ) : null}
         </div>
       </div>
+      <CareParts user={user} clientId={person.id} />
 
       {openVisit ? <VisitSheet id={openVisit} user={user} path={path} params={params} /> : null}
       {canBook && branch && !openVisit && (one(params.book) ?? one(params.move)) ? (

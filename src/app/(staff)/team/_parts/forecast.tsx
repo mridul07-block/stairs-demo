@@ -4,15 +4,22 @@ import { useId, useState } from 'react';
 import { dateLabel } from '@/lib/ist';
 import type { ForecastBranch } from '@/modules/capacity';
 // eslint-disable-next-line no-restricted-imports -- The sliders must answer at once, so this maths runs in the browser. rules.ts is a plain file with no server code in it; the module's index also exports database reads, which a browser file cannot load.
-import { aimWords, branchNeed, hoursOf, hoursText, suggest } from '@/modules/capacity/rules';
+import {
+  aimWords,
+  branchNeed,
+  DIAL_RANGE,
+  hoursOf,
+  hoursText,
+  startDials,
+  suggest,
+} from '@/modules/capacity/rules';
 import { ChartPanel, Columns, whole } from '@/ui/charts';
+import { SuggestedMove } from '@/ui/suggested-move';
 
-const LEADS_LOW = -50;
-const LEADS_HIGH = 100;
-const TARGET_LOW = 50;
-const TARGET_HIGH = 100;
-
-const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+const LEADS_LOW = DIAL_RANGE.leadsLow;
+const LEADS_HIGH = DIAL_RANGE.leadsHigh;
+const TARGET_LOW = DIAL_RANGE.targetLow;
+const TARGET_HIGH = DIAL_RANGE.targetHigh;
 
 /** "21 Dec, 28 Dec and 4 Jan". */
 function listOf(names: string[]): string {
@@ -40,7 +47,7 @@ export function Forecast({
   /** The service the hours are for, in lower case: "physiotherapy". */
   service: string;
 }) {
-  const start = clamp(target, TARGET_LOW, TARGET_HIGH);
+  const start = startDials(target).targetPct;
   const [targetPct, setTargetPct] = useState(start);
   const [leadsChangePct, setLeadsChangePct] = useState(0);
   const targetId = useId();
@@ -217,26 +224,7 @@ export function Forecast({
               </p>
             </div>
           </div>
-          <div className="advice" aria-live="polite">
-            <p>
-              <strong>{advice.say}</strong> {advice.why}
-            </p>
-          </div>
-          {advice.working.length > 0 ? (
-            <details className="working">
-              <summary>Show the working</summary>
-              <ul>
-                {advice.working.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <p className="note">
-                Hours needed are what is already booked, plus what usually still gets booked in a
-                week, plus the clients a change in leads would bring. People needed are hours needed
-                ÷ (one person’s hours × {targetPct}%).
-              </p>
-            </details>
-          ) : null}
+          <SuggestedMove advice={advice} targetPct={targetPct} live />
         </section>
       </div>
 

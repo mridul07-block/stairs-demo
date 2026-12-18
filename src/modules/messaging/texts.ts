@@ -167,8 +167,8 @@ export function costWords(
 ): string {
   if (!outcome.late) {
     return doing === 'cancel'
-      ? `There is no fee: it is more than ${String(noticeHours)} hours away.${outcome.credit === 'release' ? ' Your session goes back into your package.' : ''}`
-      : `There is no fee: it is more than ${String(noticeHours)} hours away.`;
+      ? `There is no fee: the visit you have now is more than ${String(noticeHours)} hours away.${outcome.credit === 'release' ? ' Your session goes back into your package.' : ''}`
+      : `There is no fee: the visit you have now is more than ${String(noticeHours)} hours away.`;
   }
   const fee =
     outcome.feePaise > 0

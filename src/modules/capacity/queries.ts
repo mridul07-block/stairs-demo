@@ -6,6 +6,7 @@ import { AccessDeniedError, assertCan, can, inBranch, type CurrentUser } from '@
 import { freeTimes } from '@/modules/scheduling';
 import { getSettings } from '@/modules/settings';
 import {
+  averageFigures,
   CAPACITY_DEFAULTS,
   type CapacityRules,
   type ForecastBranch,
@@ -517,4 +518,50 @@ export async function personFigures(
     rules,
   });
   return figures.get(staffId) ?? { ...EMPTY, painDrop: null };
+}
+
+export interface BranchAverage {
+  /** How many physios and coaches the average is taken over. */
+  people: number;
+  /** Null when there are too few people: an average of two would give the other one away. */
+  figures: PersonFigures | null;
+}
+
+/**
+ * The average of a branch's physios and coaches over the last `days` days: the same people, the
+ * same visits and the same sums as the "Branch" line on the Team screen. No names and no
+ * one person's figures come out of it. For the owner, that branch's manager, and a physio or
+ * coach who works there (so "My figures" can show it beside their own).
+ */
+export async function branchAverage(
+  db: Db | Tx,
+  user: CurrentUser,
+  branchId: string,
+  days: number,
+  now = new Date(),
+  rules: FigureRules & Pick<CapacityRules, 'fewPeople'> = CAPACITY_DEFAULTS,
+): Promise<BranchAverage> {
+  const own = can(user.role, 'my_figures.view') && user.staff.branchIds.includes(branchId);
+  if (!own) {
+    assertCan(user, 'team.view');
+    if (!inBranch(user, branchId)) throw new AccessDeniedError('team.view');
+  }
+  const staffRows = await db.execute<{ id: string }>(sql`
+    select s.id
+      from staff s
+      join staff_branch sb on sb.staff_id = s.id
+     where sb.branch_id = ${branchId} and s.active and s.role in ('physio', 'coach')`);
+  if (staffRows.length < rules.fewPeople) return { people: staffRows.length, figures: null };
+  const figures = await figuresOf(
+    db,
+    staffRows.map((row) => row.id),
+    {
+      since: periodStart(now, days),
+      now,
+      branchId,
+      withPain: can(user.role, 'health.read'),
+      rules,
+    },
+  );
+  return { people: staffRows.length, figures: averageFigures([...figures.values()]) };
 }

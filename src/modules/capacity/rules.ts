@@ -20,6 +20,8 @@ export const CAPACITY_DEFAULTS = {
   fewVisits: 10,
   /** The same, for figures counted in clients. */
   fewClients: 5,
+  /** With fewer people than this, a branch average would give one colleague's figures away. */
+  fewPeople: 3,
   /** "Lately" is this many full weeks before the current one. */
   recentWeeks: 4,
   /** How many weeks ahead the forecast looks. */
@@ -36,6 +38,7 @@ export interface CapacityRules {
   noteKinds: readonly string[];
   fewVisits: number;
   fewClients: number;
+  fewPeople: number;
   recentWeeks: number;
   weeksAhead: number;
   wellUnderPoints: number;
@@ -119,6 +122,30 @@ export function painText(drop: PersonFigures['painDrop'], least: number): string
   return `${Math.abs(change).toFixed(1)} ${change > 0 ? 'lower' : 'higher'}`;
 }
 
+/**
+ * The pain figure as it is written beside a person: the change, or why there is none to show.
+ * Used by the Team screen and by "My figures", so both say the same thing.
+ */
+export function painWords(
+  figures: Pick<PersonFigures, 'painDrop'>,
+  rules: Pick<CapacityRules, 'fewClients'>,
+): string {
+  return (
+    painText(figures.painDrop, rules.fewClients) ??
+    ((figures.painDrop?.clients ?? 0) === 0 ? 'not recorded' : 'too few visits')
+  );
+}
+
+/** Notes on time as it is written beside a person. Some people's visits need no note at all. */
+export function notesWords(
+  figures: Pick<PersonFigures, 'notesOnTime' | 'workedMin'>,
+  rules: Pick<CapacityRules, 'fewVisits'>,
+): string {
+  return figures.notesOnTime.of === 0 && figures.workedMin > 0
+    ? 'none expected'
+    : rateText(figures.notesOnTime, rules.fewVisits);
+}
+
 function addRates(rates: Rate[]): Rate {
   return rates.reduce((sum, rate) => ({ part: sum.part + rate.part, of: sum.of + rate.of }), {
     part: 0,
@@ -186,6 +213,26 @@ export interface Dials {
   targetPct: number;
   /** New leads against the recent average: 20 is a fifth more, -10 a tenth fewer. */
   leadsChangePct: number;
+}
+
+/** How far the two sliders on the Team screen go. */
+export const DIAL_RANGE = {
+  targetLow: 50,
+  targetHigh: 100,
+  leadsLow: -50,
+  leadsHigh: 100,
+} as const;
+
+/**
+ * Where the forecast stands before anyone moves a slider: the target from Settings, kept inside
+ * what the slider can show, and as many leads as lately. Home's suggestion uses the same start,
+ * so it reads the same as the Team screen does when it opens.
+ */
+export function startDials(targetPct: number): Dials {
+  return {
+    targetPct: Math.min(Math.max(targetPct, DIAL_RANGE.targetLow), DIAL_RANGE.targetHigh),
+    leadsChangePct: 0,
+  };
 }
 
 export interface WeekNeed extends ForecastWeek {

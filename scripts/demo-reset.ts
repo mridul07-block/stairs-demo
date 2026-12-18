@@ -14,13 +14,13 @@ import { atIst, isDay } from '@/lib/ist';
 import { buildDemo } from './demo/build';
 import { readTarget } from './lib/target';
 
-/** Everything except branches, staff, their branch links and the settings. */
+/** Everything except branches, staff, their branch links, the settings and the record of which
+ * messages Meta has approved. */
 const EMPTIED: PgTable[] = [
   tables.message,
   tables.conversation,
   tables.whatsappEvent,
   tables.flowSession,
-  tables.messageTemplate,
   tables.job,
   tables.auditEvent,
   tables.sessionNote,
