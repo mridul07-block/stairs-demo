@@ -105,7 +105,7 @@ export default async function HomePage() {
     { name: 'Finished', value: figures.done, color: HUE.ink },
     { name: 'Here now', value: figures.here, color: HUE.phy },
     { name: 'Still to come', value: figures.toCome, color: HUE.grey },
-    { name: 'Late, not checked in', value: figures.late, color: AMBER },
+    { name: 'Late', value: figures.late, color: AMBER },
     { name: 'Did not come', value: figures.missed, color: RUST },
   ].map((part) => ({ ...part, href: '/calendar' }));
 

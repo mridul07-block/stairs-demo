@@ -135,6 +135,20 @@ interface Slot {
   cancel: boolean;
 }
 
+/**
+ * How sought-after an hour is. People come before work and after it, and on Saturday morning;
+ * the middle of a weekday and Saturday afternoon are the quiet times. An hour with twice the
+ * pull is about twice as likely to be taken first.
+ */
+function pull(day: string, startMin: number): number {
+  const hour = Math.floor(startMin / 60);
+  if (weekdayOf(day) === 6) return hour < 12 ? 1.7 : 0.55;
+  if (hour <= 9) return 1.5;
+  if (hour >= 17) return 1.8;
+  if (hour >= 12 && hour <= 14) return 0.45;
+  return 0.9;
+}
+
 export function buildDemo(input: BuildInput) {
   const rng = createRng(input.seed);
   const today = istDay(input.now);
@@ -328,7 +342,11 @@ export function buildDemo(input: BuildInput) {
               : weeksAhead === 0
                 ? 1
                 : Math.min(1, 0.35 + weeksIn * 0.13) * (0.9 + 0.1 * Math.min(1, weeksIn / 24));
-        const mixed = rng.shuffle(open);
+        // Sought-after hours come first, so they are the ones that get booked (see `pull`).
+        const mixed = open
+          .map((slot) => ({ slot, key: rng.next() ** (1 / pull(slot.day, slot.startMin)) }))
+          .sort((a, b) => b.key - a.key)
+          .map((entry) => entry.slot);
         const booked = Math.round(open.length * full * share);
         const cancelled = Math.round(booked * 0.08);
         mixed.slice(0, booked + cancelled).forEach((slot, index) => {

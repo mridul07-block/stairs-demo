@@ -6,7 +6,14 @@ import { ad, appointment, client, conversation, flowSession, message } from '@/d
 import { istDay } from '@/lib/ist';
 import { UserError } from '@/lib/result';
 import { loadSettings } from '@/modules/settings';
-import { assertActor, assertCan, type Actor, type CurrentUser } from '@/modules/access';
+import {
+  AccessDeniedError,
+  assertActor,
+  assertCan,
+  inBranch,
+  type Actor,
+  type CurrentUser,
+} from '@/modules/access';
 import { daySummary, summaryValues } from './day';
 import type { Outgoing } from './outgoing';
 import { SIM } from './people';
@@ -59,9 +66,30 @@ export interface PhoneChat {
   messages: PhoneMessage[];
 }
 
-export async function phoneChat(db: Db, user: CurrentUser, as: string): Promise<PhoneChat | null> {
+/**
+ * Who may hold which test phone. A new person's phone: anyone who works with leads. A client's
+ * phone: only staff of that client's branch, because the phone acts as the client (it shows
+ * their sessions and can book, move and cancel their visits). The owner's phone: only someone
+ * who may see the owner's Home, because the evening summary is the whole business in one message.
+ */
+export async function assertPhoneReach(db: Db, user: CurrentUser, as: string): Promise<void> {
   assertCan(user, 'leads.work');
+  if (as === OWNER_SIM) {
+    assertCan(user, 'home.view');
+    return;
+  }
+  const [chat] = await db
+    .select({ homeBranchId: client.homeBranchId })
+    .from(conversation)
+    .innerJoin(client, eq(client.id, conversation.clientId))
+    .where(eq(conversation.waUserId, as))
+    .limit(1);
+  if (chat && !inBranch(user, chat.homeBranchId)) throw new AccessDeniedError('leads.work');
+}
+
+export async function phoneChat(db: Db, user: CurrentUser, as: string): Promise<PhoneChat | null> {
   if (!isPhoneId(as)) return null;
+  await assertPhoneReach(db, user, as);
   const [chat] = await db.select().from(conversation).where(eq(conversation.waUserId, as)).limit(1);
   if (!chat) {
     return {
@@ -164,6 +192,7 @@ export async function phoneAsClient(db: Db, actor: Actor, clientId: string): Pro
 /** Opens the test phone as the owner, where the evening summary arrives. */
 export async function phoneAsOwner(db: Db, actor: Actor): Promise<string> {
   assertActor(actor, 'leads.work');
+  assertActor(actor, 'home.view');
   await db
     .insert(conversation)
     .values({ waUserId: OWNER_SIM, displayName: 'Owner' })
@@ -171,15 +200,15 @@ export async function phoneAsOwner(db: Db, actor: Actor): Promise<string> {
   return OWNER_SIM;
 }
 
-/** True when this form was opened from a test phone chat. */
-export async function isPhoneForm(db: Db, token: string): Promise<boolean> {
+/** The test phone this form was opened from, or null when it was not opened from one. */
+export async function isPhoneForm(db: Db, token: string): Promise<string | null> {
   const [row] = await db
     .select({ waUserId: conversation.waUserId })
     .from(flowSession)
     .innerJoin(conversation, eq(conversation.id, flowSession.conversationId))
     .where(eq(flowSession.token, token))
     .limit(1);
-  return row?.waUserId?.startsWith(SIM) ?? false;
+  return row?.waUserId?.startsWith(SIM) ? row.waUserId : null;
 }
 
 export const SEND_NOW = [
@@ -202,6 +231,7 @@ export async function sendNow(
 ): Promise<void> {
   assertActor(actor, 'leads.work');
   if (!isPhoneId(input.as)) throw new UserError('Only the test phone can do this.');
+  if (actor.kind === 'staff') await assertPhoneReach(db, actor.user, input.as);
   const [chat] = await db
     .select({ id: conversation.id, clientId: conversation.clientId })
     .from(conversation)

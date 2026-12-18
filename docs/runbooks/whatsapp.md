@@ -96,8 +96,10 @@ the five messages say `APPROVED`.
 
 ## Part 5. The timer
 
-Reminders and the evening summary need the app to be woken every 15 minutes. Vercel's free plan
-only allows once a day, so the database does the waking. In the Supabase dashboard, open
+Reminders and the evening summary need the app to be woken every 5 minutes. Vercel's free plan
+only allows once a day, so the database does the waking. Do this part even if WhatsApp is not
+connected yet: the same timer keeps the sample day moving (`DEMO_PLAY_DAY=true`, see
+`going-online.md`). In the Supabase dashboard, open
 **SQL Editor** and run this once, with the real address and the real `JOBS_SECRET`:
 
 ```sql
@@ -108,7 +110,7 @@ select vault.create_secret('<JOBS_SECRET>', 'jobs_secret');
 
 select cron.schedule(
   'stairs-tick',
-  '*/15 * * * *',
+  '*/5 * * * *',
   $$
   select net.http_post(
     url := 'https://<the site>/api/jobs/tick',

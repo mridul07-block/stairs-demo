@@ -10,6 +10,15 @@ describe('safeNextPath', () => {
     for (const next of ['https://evil.example/x', '//evil.example/x', '/\\evil.example', 'x']) {
       expect(safeNextPath(next, '/home')).toBe('/home');
     }
+    // Dot segments that tidy up into "//other.example".
+    for (const next of [
+      '/.//evil.example/x',
+      '/..//evil.example',
+      '/a/..//evil.example',
+      '/%2e//evil.example',
+    ]) {
+      expect(safeNextPath(next, '/home'), next).toBe('/home');
+    }
   });
 
   it('never returns to sign-in, an API address or a client link', () => {

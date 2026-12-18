@@ -202,7 +202,71 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 - Checked in Chrome: each role sees only its menu; a role opening a screen it may not see goes to its own first screen; no sideways scroll at 320, 360, 390, 414, 768, 1024 and 1280 px in both text sizes.
 - Tables so far: `branch`, `staff`, `staff_branch`. Row-level security is on with no policies, and Supabase's API roles (including the service key) have no rights on any table: the public data address answers "permission denied".
 - `pnpm demo:users --target local` creates the five branches and six invented logins, one per role. Passwords go to `.secrets/demo-logins.md`, which git ignores.
-- Every screen other than sign-in says "Not built yet" and names the step that builds it.
+
+**Step 2, done 18 December 2026.** The full data model, the settings every rule reads from, the charts, and the sample-data generator.
+
+- `pnpm demo:reset --target local` rebuilds the whole sample clinic around today in about half a minute: 49 invented staff, about 3,000 clients, about 32,000 visits and 6,000 leads, the same story every run. `--at "2027-01-12 10:20"` pretends it is that moment.
+- The story comes out of the data itself: Koramangala 89% full, Indiranagar 81%, Ulsoor 76%, New BEL Road 64%, Whitefield 58%. Mornings and evenings are near full, 12 to 2 pm and Saturday afternoon are quiet.
+- A client's need, form answers, exercises and ad source fit each other (a shoulder client has shoulder exercises).
+
+**Step 3, done 18 December 2026.** Free-slot rules, booking under a lock, the calendar, the Today screen, live update.
+
+- Two bookings for one slot at the same moment: exactly one wins, checked against the real database.
+- A screen of visits asks every few seconds whether anything changed and redraws itself when it has.
+
+**Step 4, done 18 December 2026.** Clients, packages and the package builder, selling, the wallet, fees and waivers, the Packages screen.
+
+- Credit lines are append-only (a trigger refuses changes). A balance is always the sum of its lines.
+- Late-cancellation and no-show fees, and a manager's waiver or "give the session back" with a reason and a name.
+
+**Steps 5 to 7, done 18 December 2026.** The WhatsApp assistant, its two forms, the test phone, leads, marketing, team and capacity, the short health form, notes, My day, My clients and the client's own plan page.
+
+- **WhatsApp test phone** plays the whole journey inside the app with the same code a real phone reaches: a new person from an ad, booking, changing, the fee warning before a late change, the owner's evening summary. Nothing is sent to anyone.
+- The real WhatsApp connection is written and waits only for the Meta app and number (`docs/runbooks/whatsapp.md`).
+- The front desk sees whether a form is in, never what it says. Marketing has no path to form answers, notes or pain scores.
+
+**Step 8, done 18 December 2026.** The owner's Home, My figures, the five Settings tabs, an optional second opinion for the assistant, the guides.
+
+- Home: how today is going, money that needs attention, this month against last, where the money comes from, how full each branch is with one suggested move and its working, which hours are full, the chosen branch's day, and tonight's WhatsApp summary.
+- A Settings change that would strand booked visits is refused with a count, and nothing is changed.
+- **A day that keeps moving** (`DEMO_PLAY_DAY=true`, demo only): the app plays the front desk's part, so as the clock passes a visit it is checked in, started and finished through the same path as the buttons. On this PC a once-a-minute timer does it; online the timed job does.
+- The assistant's second opinion (`ANTHROPIC_API_KEY`, optional): a message the word rules cannot place is shown to a Claude model with names, numbers, emails and links removed. It may only pick one of the fixed choices. Without the key nothing changes.
+
+**Checked at the end, 18 December 2026.**
+
+- `pnpm verify`, `pnpm test:db` and `pnpm build` pass.
+- In Chrome on this PC, at 360 px and desktop width, in both text sizes: every staff screen, the client's plan page and the health form. No sideways scroll.
+- Walked through: sell a package, add a client, book, check in, waive a fee, give a session back, change a rule and change it back, time off refused when visits are booked, the health form filled in and sent from a phone-size screen, a late cancellation on the test phone with its ₹600 fee shown first, Home updating by itself as visits move.
+
+**Security review, 18 December 2026.** A read of the whole app for sign-in, who can open what, health data, the private client links, the WhatsApp addresses, raw SQL, secrets in the repository and its history, and the database rules. Nothing critical or high. Found and fixed:
+
+- After signing in, a specially written link could have sent the person on to another site. Closed, with tests.
+- The assistant's optional second opinion hid a name only when it had a capital letter. It now lets through only everyday words from its own list and hides every other word.
+- The test phone of a client could be held by front-desk staff of another branch, and the owner's by anyone working leads. Now a client's phone is for their branch and the owner's for the owner.
+- "Run the schedule now" was open to the front desk. Now the owner only.
+- Giving a session back did not check that the service belongs to the package. It does now.
+- A new private link now ends the client's earlier link of the same kind, which is also how staff take a link back.
+- Links shown to staff online are built from our own address (`APP_URL`), never from the request.
+- Searching clients from another branch gives the name only, not what they came for.
+- Two more headers on every page (`Referrer-Policy`, `Permissions-Policy`).
+
+Looked at and found sound: every staff page and server action checks the signed-in person and their branch; Marketing and the front desk get no health data from any read; link tokens are 256 random bits kept only as a keyed hash; the WhatsApp address checks Meta's signature on the raw body; the timer address needs its secret; no secrets in the repository or its history; row-level security on all 33 tables with no policies.
+
+Known and left for a real clinic, not the demo:
+
+- No limit on sign-in attempts inside the app (Supabase has its own). Passwords are 12 random characters.
+- `/api/health` tells anyone the short version, region and whether the database answers.
+- A link sent by WhatsApp stays readable in that chat's history to staff who work leads. The front desk can make the same link themselves, so this gives them nothing new.
+- The app connects as the owner of its tables. A separate, weaker database login for the app would add one more wall.
+- Not looked at: known weaknesses in the packages we depend on (run `pnpm audit` before a real launch), and the settings of the hosted Supabase and Vercel projects, which do not exist yet.
+
+**Left as it is, on purpose.**
+
+- A client's total counts sessions added by hand, so a 10-session package with one given back reads "1 of 11".
+- A sports massage therapist's role reads "Physio" in Settings: the role decides what they may open, the service list says what they give.
+- Two things only a real clinic's load would show: an hours change racing a booking made in the same second, and how many leads a day is "too slow to answer" (fixed thresholds, not yet settings).
+
+**Not done, because each needs you.** Listed in `README.md` under Hosting and in the two runbooks: the hosted Supabase project and Vercel project (your sign-in), the Meta app and number, the meeting date and the owner's WhatsApp number.
 
 **To do when going online (step 8), from the database review:**
 

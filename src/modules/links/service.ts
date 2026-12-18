@@ -96,6 +96,18 @@ export async function createLink(
   const settings = await loadSettings(db);
   const days = settings[input.purpose === 'intake' ? 'links.intake_days' : 'links.plan_days'];
   const expiresAt = expiryFor(input.purpose, now, days);
+  // A new link ends the client's earlier links of the same kind. That is how staff take back a
+  // link that was forwarded or sent to the wrong person: make a new one.
+  await db
+    .update(clientLink)
+    .set({ expiresAt: now })
+    .where(
+      and(
+        eq(clientLink.clientId, input.clientId),
+        eq(clientLink.purpose, input.purpose),
+        gt(clientLink.expiresAt, now),
+      ),
+    );
   const [row] = await db
     .insert(clientLink)
     .values({

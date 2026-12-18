@@ -39,7 +39,14 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role key>
 JOBS_SECRET=<40 random letters and numbers>
 LINK_SECRET=<40 other random letters and numbers>
 APP_URL=<the site's address, known after Part 3>
+DEMO_PLAY_DAY=true
 ```
+
+`DEMO_PLAY_DAY=true` is for the demo only. Nobody sits at the front desk of a sample clinic, so
+the app plays that part: as the clock passes a visit it is checked in, started and finished, and
+the owner's Home keeps looking like a clinic at work. It runs each time the timer wakes the app
+(Part 5 of `whatsapp.md`, which is worth doing even before WhatsApp is connected). A real clinic
+leaves this line out.
 
 Then:
 

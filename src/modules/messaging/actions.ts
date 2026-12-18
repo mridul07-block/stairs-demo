@@ -8,6 +8,7 @@ import { assertCan, attempt } from '@/modules/access';
 import { receive, replyAsStaff } from './chat';
 import { formExchange, type FormAnswer } from './forms';
 import {
+  assertPhoneReach,
   isPhoneForm,
   isPhoneId,
   newPhoneId,
@@ -33,6 +34,7 @@ export async function phoneSendAction(as: string, content: unknown): Promise<Res
   return attempt(async (_actor, user) => {
     assertCan(user, 'leads.work');
     const waUserId = phoneId.parse(as);
+    await assertPhoneReach(appDb(), user, waUserId);
     const waMessageId = `sim.${randomUUID()}`;
     await receive(appDb(), {
       kind: 'message',
@@ -64,9 +66,9 @@ export async function phoneFormAction(
         data: z.record(z.string(), z.unknown()),
       })
       .parse({ token, action, screen, data });
-    if (!(await isPhoneForm(db, input.token))) {
-      throw new UserError('This form was not opened from the test phone.');
-    }
+    const formPhone = await isPhoneForm(db, input.token);
+    if (!formPhone) throw new UserError('This form was not opened from the test phone.');
+    await assertPhoneReach(db, user, formPhone);
     return { data: await formExchange(db, input) };
   });
 }

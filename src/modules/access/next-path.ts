@@ -12,6 +12,8 @@ export function safeNextPath(next: unknown, home: string): string {
     return home;
   }
   if (url.origin !== 'https://stairs.invalid') return home;
+  // "/.//other.example" is tidied to "//other.example", which a browser reads as another site.
+  if (url.pathname.startsWith('//')) return home;
   if (url.pathname === '/' || /^\/(sign-in|api|p)(\/|$)/.test(url.pathname)) return home;
   return `${url.pathname}${url.search}`;
 }

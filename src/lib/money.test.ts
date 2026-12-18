@@ -9,9 +9,10 @@ describe('money', () => {
     expect(rupees(0)).toBe('₹0');
   });
 
-  it('shortens large figures to lakh', () => {
+  it('shortens large figures to lakh and crore, and leaves small ones alone', () => {
     expect(lakh(75_000_000)).toBe('₹7.5 lakh');
-    expect(lakh(1_240_000_000)).toBe('₹124 lakh');
+    expect(lakh(1_240_000_000)).toBe('₹1.24 crore');
+    expect(lakh(4_500_000)).toBe('₹45,000');
   });
 
   it('turns rupees into whole paise', () => {

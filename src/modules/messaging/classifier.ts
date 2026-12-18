@@ -12,8 +12,8 @@ import { redact } from './redact';
  * so it cannot give advice. It is off unless ANTHROPIC_API_KEY is set, and any failure (no key,
  * slow answer, refusal, bad answer) means "no opinion", which leaves the word rules' result.
  *
- * What the model sees: the one message, after `redact` has taken out phone numbers, addresses
- * and names. Never the person's WhatsApp name or number, the chat before it, or anything from
+ * What the model sees: the one message, after `redact` has taken out phone numbers, addresses,
+ * names and every word that is not an everyday one. Never the person's WhatsApp name or number, the chat before it, or anything from
  * the database.
  */
 
@@ -82,7 +82,8 @@ export async function secondOpinion(
 ): Promise<Intent | null> {
   if (intentOf(text) !== 'unknown') return null;
   const safe = redact(text, displayName);
-  if (safe.split(' ').filter((word) => word !== '[hidden]').length < FEWEST_WORDS) return null;
+  if (safe.split(' ').filter((word) => !word.includes('[hidden]')).length < FEWEST_WORDS)
+    return null;
   const label = await ask(safe);
   return label && label !== 'unknown' ? label : null;
 }

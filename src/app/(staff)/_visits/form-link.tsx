@@ -47,6 +47,8 @@ export function FormLink({ clientId }: { clientId: string }) {
           disabled={pending}
           onClick={() => {
             make((made) => {
+              // A new link ends the one behind any QR code still on screen.
+              setLink(null);
               window.open(made.path, '_blank', 'noopener');
             });
           }}

@@ -1,6 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { toString as qrToString } from 'qrcode';
+import { serverEnv } from '@/lib/env';
 
 /** A link as staff hand it over: the path, the full address, and that address as a QR code. */
 export interface SharedLink {
@@ -15,8 +16,15 @@ export async function qrSvg(text: string): Promise<string> {
   return qrToString(text, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
 }
 
-/** The address of this site as the person asking reached it, for example https://demo.example. */
+/**
+ * The address of this site, for example https://demo.example. Online it is the address we set
+ * ourselves (APP_URL), never one read from the request, so nobody can make a link carry a real
+ * token to a site of their choosing. On this PC it is the address the person asking reached us
+ * at, so a QR code also works for a phone on the same Wi-Fi.
+ */
 async function siteOrigin(): Promise<string> {
+  const env = serverEnv();
+  if (env.APP_URL && env.VERCEL_ENV) return env.APP_URL.replace(/\/+$/, '');
   const head = await headers();
   const host = head.get('x-forwarded-host') ?? head.get('host') ?? 'localhost:3100';
   const name = host.replace(/:\d+$/, '');

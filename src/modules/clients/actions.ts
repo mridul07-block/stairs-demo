@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { appDb } from '@/db';
 import type { Result } from '@/lib/result';
-import { assertCan, attempt } from '@/modules/access';
+import { assertCan, attempt, inBranch } from '@/modules/access';
 import { findClients, type ClientHit } from './queries';
 import { addClient, updateClient } from './service';
 
@@ -11,7 +11,12 @@ import { addClient, updateClient } from './service';
 export async function findClientsAction(query: string): Promise<Result<ClientHit[]>> {
   return attempt(async (_actor, user) => {
     assertCan(user, 'clients.view');
-    return { data: await findClients(appDb(), { query: z.string().max(80).parse(query) }) };
+    return {
+      data: await findClients(appDb(), {
+        query: z.string().max(80).parse(query),
+        needFor: (branchId) => inBranch(user, branchId),
+      }),
+    };
   });
 }
 

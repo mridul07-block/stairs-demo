@@ -126,10 +126,13 @@ export function SendNow({
   as,
   isOwner,
   isClient,
+  mayRunSchedule,
 }: {
   as: string;
   isOwner: boolean;
   isClient: boolean;
+  /** Only the owner may run every branch's timed messages by hand. */
+  mayRunSchedule: boolean;
 }) {
   if (!isOwner && !isClient) {
     return (
@@ -152,9 +155,11 @@ export function SendNow({
           </ActButton>
         ))
       )}
-      <ActButton className="btn quiet" action={runScheduleAction}>
-        Run the schedule now
-      </ActButton>
+      {mayRunSchedule ? (
+        <ActButton className="btn quiet" action={runScheduleAction}>
+          Run the schedule now
+        </ActButton>
+      ) : null}
     </div>
   );
 }

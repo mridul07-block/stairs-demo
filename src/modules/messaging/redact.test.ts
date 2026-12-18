@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { redact } from './redact';
+import { isKnownWord } from './vocabulary';
 
 describe('redact', () => {
   it('removes phone numbers, however they are written', () => {
@@ -40,7 +41,42 @@ describe('redact', () => {
       'Thanks, [hidden] here. Is Sunday open?',
     );
     expect(redact('rao family booking', 'Tanvi Rao')).toBe('[hidden] family booking');
-    expect(redact('a strong grao', 'Tanvi Rao')).toBe('a strong grao');
+    expect(redact('a strong problem', 'Tanvi Pro')).toBe('a strong problem');
+  });
+
+  it('removes a name with no capital letter, wherever it stands', () => {
+    expect(redact('hi i am rahul sharma, my mother sunita needs physio for her knee')).toBe(
+      'hi i am [hidden], my mother [hidden] needs physio for her knee',
+    );
+    expect(redact('mera naam priya hai, kal appointment chahiye')).toBe(
+      'mera naam [hidden] hai, kal appointment chahiye',
+    );
+    expect(redact('booking for venkatesh iyer tomorrow at 6 pm')).toBe(
+      'booking for [hidden] tomorrow at 6 pm',
+    );
+  });
+
+  it('hides a capitalised word after an introduction even when it is an everyday word', () => {
+    expect(redact('Hello, I am Will and I want to book')).toBe(
+      'Hello, I am [hidden] and I want to book',
+    );
+  });
+
+  it('keeps everyday words in their plain forms', () => {
+    const message = "I'm moving my sessions, the injuries are healing and it's booked already";
+    expect(redact(message)).toBe(message);
+    expect(redact('pain/stiffness in my lower back')).toBe('pain stiffness in my lower back');
+  });
+
+  it('hides anything it does not know, and says so with one mark', () => {
+    expect(redact('zxqv plorb snarf what does it cost')).toBe('[hidden] what does it cost');
+  });
+
+  it('has no given names on its list of everyday words', () => {
+    const names = 'rahul priya sunita amit meera rohan kavya arjun farhan lena rose mark raj dev';
+    for (const name of `${names} june april grace joy sunny happy baby lucky`.split(' ')) {
+      expect(isKnownWord(name), name).toBe(false);
+    }
   });
 
   it('keeps the message short', () => {

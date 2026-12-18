@@ -44,6 +44,10 @@ Commands that write to a database need `--target local` or `--target hosted`, so
 
 **WhatsApp test phone** (in the owner's menu) plays the whole WhatsApp journey inside the app: a new person from an ad, a client booking or changing a visit, the fee warning, the owner's evening summary. It runs the same steps a real phone does and sends nothing to anyone.
 
+## A day that keeps moving
+
+With `DEMO_PLAY_DAY=true` in `.env.local` the app plays the front desk's part while it runs: as the clock passes a visit it is checked in, started and finished, so Home, Today and the calendar always look like a clinic at work. Every step goes through the same path as the buttons and is recorded as the app's own work. For the demo only: a real clinic leaves it out.
+
 ## Guides
 
 | Guide | For |
@@ -71,4 +75,4 @@ Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and s
 
 ## Optional: a second opinion for the assistant
 
-The WhatsApp assistant understands messages with word rules. If `ANTHROPIC_API_KEY` is set, a message the rules cannot place is also shown to a Claude model, which may only pick one of the assistant's fixed choices. Names, phone numbers, emails and links are removed first, urgent messages never go, and without the key nothing changes.
+The WhatsApp assistant understands messages with word rules. If `ANTHROPIC_API_KEY` is set, a message the rules cannot place is also shown to a Claude model, which may only pick one of the assistant's fixed choices. Before anything is sent, phone numbers, emails and links are removed and only everyday words from the app's own list (`src/modules/messaging/vocabulary.ts`) are let through: every other word, which is where a name would be, is hidden. Urgent messages never go, and without the key nothing changes.

@@ -319,6 +319,20 @@ describe.skipIf(!local)('care, against the database', () => {
     expect(await openLink(db, theirLink.token, now)).not.toBeNull();
   });
 
+  it('a new link ends the earlier one of the same kind, and leaves the other kind alone', async () => {
+    const clientId = await newClient();
+    const firstPlan = await createLink(db, SYSTEM, { clientId, purpose: 'plan' }, now);
+    const form = await createLink(db, SYSTEM, { clientId, purpose: 'intake' }, now);
+    const later = new Date(now.getTime() + 60_000);
+    const secondPlan = await createLink(db, SYSTEM, { clientId, purpose: 'plan' }, later);
+    expect(await openLink(db, firstPlan.token, later)).toBeNull();
+    expect(await openLink(db, secondPlan.token, later)).toMatchObject({
+      clientId,
+      purpose: 'plan',
+    });
+    expect(await openLink(db, form.token, later)).toMatchObject({ clientId, purpose: 'intake' });
+  });
+
   it('only the right people make links', async () => {
     const clientId = await newClient();
     const ask = (actor: Actor, purpose: 'intake' | 'plan') =>

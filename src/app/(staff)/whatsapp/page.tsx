@@ -4,7 +4,7 @@ import { appDb } from '@/db';
 import { serverEnv } from '@/lib/env';
 import { clock, dateLabel, istDay, relativeDay } from '@/lib/ist';
 import { one, type SearchParams } from '@/lib/params';
-import { can, requireAction } from '@/modules/access';
+import { AccessDeniedError, can, requireAction } from '@/modules/access';
 import { isPhoneId, phoneAds, phoneChat, phoneLateVisit } from '@/modules/messaging';
 import { currentBranch } from '@/modules/org';
 import { packageBoard } from '@/modules/packages';
@@ -66,7 +66,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const db = appDb();
   const today = istDay(new Date());
   const asked = one(params.as);
-  const chat = asked && isPhoneId(asked) ? await phoneChat(db, user, asked) : null;
+  // A phone this person may not hold (another branch's client, the owner's) is simply not opened.
+  const chat =
+    asked && isPhoneId(asked)
+      ? await phoneChat(db, user, asked).catch((error: unknown) => {
+          if (error instanceof AccessDeniedError) return null;
+          throw error;
+        })
+      : null;
   const branch = await currentBranch(user);
   const ads = await phoneAds(db, user);
   const clients = branch ? await suggested(branch.id, today) : [];
@@ -117,7 +124,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                 Reminders and nudges normally go out on their own at the right hour. Here you can
                 send one straight away to see it.
               </p>
-              <SendNow as={chat.as} isOwner={chat.isOwner} isClient={chat.clientId !== null} />
+              <SendNow
+                as={chat.as}
+                isOwner={chat.isOwner}
+                isClient={chat.clientId !== null}
+                mayRunSchedule={can(user.role, 'settings.edit')}
+              />
             </section>
           ) : null}
           {chat?.chatId ? (

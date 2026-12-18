@@ -235,10 +235,12 @@ export async function adjustSessions(
   actor: Actor,
   input: { clientPackageId: string; serviceId: string; delta: number; reason: string },
 ): Promise<void> {
+  if (actor.kind !== 'staff') throw new UserError('Only a manager can change sessions by hand.');
+  // Asked before anything else is looked at; the branch is checked again once the package is read.
+  assertActor(actor, 'fees.waive');
   const why = reason.parse(input.reason);
   const delta = z.number().int().min(-50).max(50).parse(input.delta);
   if (delta === 0) return;
-  if (actor.kind !== 'staff') throw new UserError('Only a manager can change sessions by hand.');
   await db.transaction(async (tx) => {
     const [bought] = await tx
       .select({ branchId: clientPackage.branchId })
@@ -248,11 +250,14 @@ export async function adjustSessions(
       .for('no key update');
     if (!bought) throw new UserError('That package could not be found.');
     assertActor(actor, 'fees.waive', { branchId: bought.branchId });
-    const [line] = await tx.execute<{ left: number }>(
-      sql`select coalesce(sum(delta), 0)::int as left from credit_entry
+    const [line] = await tx.execute<{ left: number; lines: number }>(
+      sql`select coalesce(sum(delta), 0)::int as left, count(*)::int as lines from credit_entry
           where client_package_id = ${input.clientPackageId} and service_id = ${input.serviceId}`,
     );
-    if ((line?.left ?? 0) + delta < 0) {
+    // A package only ever has lines for the services sold in it.
+    if (!line || line.lines === 0)
+      throw new UserError('That package has no sessions of that kind.');
+    if (line.left + delta < 0) {
       throw new UserError('That would leave fewer than no sessions.');
     }
     await adjustCredits(tx, {

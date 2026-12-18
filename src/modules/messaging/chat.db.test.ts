@@ -15,11 +15,14 @@ import {
 } from '@/db/schema';
 import { localTestDb, removeTestChats } from '@/db/testing';
 import { UserError } from '@/lib/result';
-import { testActor } from '@/modules/access/testing';
+import { AccessDeniedError } from '@/modules/access';
+import { testActor, testUser } from '@/modules/access/testing';
 import { receive, replyAsStaff } from './chat';
 import { formExchange, type FormAnswer, type Option } from './forms';
 import type { InboundContent, InboundMessage } from './inbound';
 import { SIM } from './people';
+import { assertPhoneReach } from './phone';
+import { OWNER_SIM } from './timed';
 
 /**
  * A whole WhatsApp conversation against the database on this PC: a stranger from an ad answers
@@ -331,6 +334,34 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     const next = await receive(db, inbound(from, text('hello?')));
     expect(next?.replies).toBe(0);
     expect((await chatOf(from)).unread).toBe(2);
+  });
+
+  it("opens a client's test phone only for their branch, and the owner's only for the owner", async () => {
+    const elsewhere = (await db.select().from(branch)).find((place) => place.id !== whitefield);
+    const [person] = await db
+      .insert(client)
+      .values({ fullName: 'Zz Reach', homeBranchId: whitefield })
+      .returning({ id: client.id });
+    if (!elsewhere || !person) throw new Error('no branch or client');
+    const theirs = sender();
+    await db
+      .insert(conversation)
+      .values({ waUserId: theirs, clientId: person.id, displayName: 'Zz Reach' });
+    count += 1;
+
+    const here = testUser('front_desk', [whitefield]);
+    const there = testUser('front_desk', [elsewhere.id]);
+    await expect(assertPhoneReach(db, here, theirs)).resolves.toBeUndefined();
+    await expect(assertPhoneReach(db, there, theirs)).rejects.toThrow(AccessDeniedError);
+    await expect(assertPhoneReach(db, testUser('owner'), theirs)).resolves.toBeUndefined();
+    // A new person belongs to no branch yet: anyone who works with leads may hold that phone.
+    await expect(assertPhoneReach(db, there, sender())).resolves.toBeUndefined();
+    await expect(assertPhoneReach(db, testUser('marketing'), sender())).rejects.toThrow(
+      AccessDeniedError,
+    );
+    const manager = testUser('branch_manager', [whitefield]);
+    await expect(assertPhoneReach(db, manager, OWNER_SIM)).rejects.toThrow(AccessDeniedError);
+    await expect(assertPhoneReach(db, testUser('owner'), OWNER_SIM)).resolves.toBeUndefined();
   });
 
   it('lets the desk reply, which takes the chat over, but only within 24 hours', async () => {
