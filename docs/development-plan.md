@@ -230,7 +230,7 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 - Home: how today is going, money that needs attention, this month against last, where the money comes from, how full each branch is with one suggested move and its working, which hours are full, the chosen branch's day, and tonight's WhatsApp summary.
 - A Settings change that would strand booked visits is refused with a count, and nothing is changed.
 - **A day that keeps moving** (`DEMO_PLAY_DAY=true`, demo only): the app plays the front desk's part, so as the clock passes a visit it is checked in, started and finished through the same path as the buttons. On this PC a once-a-minute timer does it; online the timed job does.
-- The assistant's second opinion (`ANTHROPIC_API_KEY`, optional): a message the word rules cannot place is shown to a Claude model with names, numbers, emails and links removed. It may only pick one of the fixed choices. Without the key nothing changes.
+- The assistant's second opinion (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`, optional): a message the word rules cannot place is shown to an AI model (Gemini's free tier for the demo, chosen on 18 December 2026 because Grok no longer has one) with names, numbers, emails and links removed. It may only pick one of the fixed choices. Without the key nothing changes.
 
 **Checked at the end, 18 December 2026.**
 

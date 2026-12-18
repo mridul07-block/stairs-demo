@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { secondOpinion, type Ask } from './classifier';
+import { geminiLabel, secondOpinion, type Ask } from './classifier';
 
 vi.mock('server-only', () => ({}));
 
@@ -33,5 +33,33 @@ describe('secondOpinion', () => {
     const text = 'what should i do about my swollen ankle';
     expect(await secondOpinion(text, null, () => Promise.resolve('unknown'))).toBeNull();
     expect(await secondOpinion(text, null, () => Promise.resolve(null))).toBeNull();
+  });
+});
+
+describe('geminiLabel', () => {
+  const said = (text: string) => ({
+    id: 'int_1',
+    steps: [{ type: 'model_output', content: [{ type: 'text', text }] }],
+  });
+
+  it('reads the one label out of an answer', () => {
+    expect(geminiLabel(said('{"label":"prices"}'))).toBe('prices');
+    expect(geminiLabel({ outputs: [{ text: '{"label":"hours"}' }] })).toBe('hours');
+  });
+
+  it('gives nothing for a label that is not on the list, or for words instead of a label', () => {
+    expect(geminiLabel(said('{"label":"diagnosis"}'))).toBeNull();
+    expect(geminiLabel(said('You should rest your knee.'))).toBeNull();
+    expect(geminiLabel(said('{"label":"book","advice":"rest"}'))).toBe('book');
+  });
+
+  it('gives nothing for an empty, refused or malformed answer', () => {
+    expect(geminiLabel({ id: 'int_2', steps: [] })).toBeNull();
+    expect(
+      geminiLabel({ steps: [{ type: 'user_input', content: [{ text: '{"label":"book"}' }] }] }),
+    ).toBeNull();
+    expect(geminiLabel({ error: { message: 'quota' } })).toBeNull();
+    expect(geminiLabel(null)).toBeNull();
+    expect(geminiLabel(said('{"label":"book"}{"label":"prices"}'))).toBeNull();
   });
 });

@@ -59,6 +59,8 @@ const serverEnvSchema = z.object({
   /** Optional. With it, the WhatsApp assistant asks an AI model about messages its own word rules
    * cannot place. Without it, the assistant works on the word rules alone. */
   ANTHROPIC_API_KEY: optionalText(),
+  /** Optional, the same job with Google's Gemini, which has a free tier. Wins if both are set. */
+  GEMINI_API_KEY: optionalText(),
   /** WhatsApp: our public number for wa.me links; digits only, country code first, no plus. */
   WHATSAPP_PUBLIC_NUMBER: optionalText(z.string().regex(/^[1-9]\d{6,14}$/)),
   /** The owner's own WhatsApp number, digits only with the country code, for the evening summary. */
