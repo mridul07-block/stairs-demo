@@ -16,6 +16,8 @@ button or label to look for, not the person.
    itself, so the day on screen keeps moving.
 4. Top bar: pick **Koramangala**. Press **Bigger text** if the room is large.
 5. Open two browser tabs: **Calendar** in one, **Leads → WhatsApp test phone** in the other.
+6. Close other heavy programs on this PC. In rehearsal, a test run from another project made every
+   screen take five seconds; without it they open in about half a second.
 
 Say this once, early: _"Branches, services and prices are yours, from your website. Every person
 and every figure is sample data. It says so in the corner of every screen."_
@@ -31,6 +33,9 @@ _What they should feel: "We would have missed her."_
    **Physiotherapy**, **Koramangala**, **This week**, **No, first time**.
 4. Tap **Book a visit**. Type a name (the story uses "Ananya Rao"), **Continue**, pick a time
    today, **Continue**, **Continue**, **Confirm booking**.
+
+The assistant confirms with the address and a map link, and sends her the private link to the
+short form.
 
 Say: _"Nobody at the desk did anything. No symptom questions in the chat either: health answers
 go in a private form, which is what Meta's rules ask for."_

@@ -40,6 +40,7 @@ export function newPhoneId(): string {
 }
 
 export function phoneName(id: string): string {
+  if (id === OWNER_SIM) return 'Owner';
   return /^SIM\.n\.([A-Za-z]+)\./.exec(id)?.[1] ?? 'Test phone';
 }
 
@@ -232,6 +233,9 @@ export async function sendNow(
   assertActor(actor, 'leads.work');
   if (!isPhoneId(input.as)) throw new UserError('Only the test phone can do this.');
   if (actor.kind === 'staff') await assertPhoneReach(db, actor.user, input.as);
+  // The owner never writes first: their phone only receives. So it is opened here if need be,
+  // which is the case when Home's link is the first thing pressed after the data is rebuilt.
+  if (input.as === OWNER_SIM) await phoneAsOwner(db, actor);
   const [chat] = await db
     .select({ id: conversation.id, clientId: conversation.clientId })
     .from(conversation)

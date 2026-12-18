@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '@/db';
 import {
@@ -21,7 +21,7 @@ import { receive, replyAsStaff } from './chat';
 import { formExchange, type FormAnswer, type Option } from './forms';
 import type { InboundContent, InboundMessage } from './inbound';
 import { SIM } from './people';
-import { assertPhoneReach } from './phone';
+import { assertPhoneReach, phoneChat, sendNow } from './phone';
 import { OWNER_SIM } from './timed';
 
 /**
@@ -362,6 +362,37 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     const manager = testUser('branch_manager', [whitefield]);
     await expect(assertPhoneReach(db, manager, OWNER_SIM)).rejects.toThrow(AccessDeniedError);
     await expect(assertPhoneReach(db, testUser('owner'), OWNER_SIM)).resolves.toBeUndefined();
+  });
+
+  it("sends the evening summary to the owner's phone even when it was never opened", async () => {
+    class Undo extends Error {}
+    const owner = testUser('owner');
+    await db
+      .transaction(async (tx) => {
+        // Everything here is thrown away at the end, so the owner's own test chat is untouched.
+        const inside = tx as unknown as Db;
+        const old = tx
+          .select({ id: conversation.id })
+          .from(conversation)
+          .where(eq(conversation.waUserId, OWNER_SIM));
+        await tx.delete(message).where(inArray(message.conversationId, old));
+        await tx.delete(conversation).where(eq(conversation.waUserId, OWNER_SIM));
+
+        // As it is straight after the sample data is rebuilt: no chat yet, but it has a name.
+        const before = await phoneChat(inside, owner, OWNER_SIM);
+        expect(before).toMatchObject({ name: 'Owner', chatId: null, isOwner: true });
+
+        const actor = testActor('owner', [], randomUUID());
+        await sendNow(inside, actor, { as: OWNER_SIM, key: 'day_summary' });
+        const after = await phoneChat(inside, owner, OWNER_SIM);
+        expect(after?.messages).toHaveLength(1);
+        expect(after?.messages[0]).toMatchObject({ direction: 'out' });
+        expect(after?.messages[0]?.body).toMatch(/^STAIRS today/);
+        throw new Undo();
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof Undo)) throw error;
+      });
   });
 
   it('lets the desk reply, which takes the chat over, but only within 24 hours', async () => {

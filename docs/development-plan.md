@@ -269,6 +269,9 @@ Known and left for a real clinic, not the demo:
 **Rehearsal, 18 December 2026.** The seven scenes were run in order on fresh sample data, in Chrome on this PC: a lead from an ad booking on the test phone, the visit appearing on the calendar by itself, check-in and the short form, selling Fit2Run all-inclusive (₹45,000, five balances), a late move showing the ₹600 fee before confirming, the owner's Home, and the evening summary. Home's "received today" matched a direct count from the database.
 
 - One fault found and fixed: when a client sent the form, an open visit panel kept saying "Not filled in yet" until the page was reloaded. Sending the form now gives the visit the next change number, so the panel updates by itself (with a test).
+- A second run on rebuilt data, following the script, found one more and it is fixed too: straight after a rebuild, Home's "Try it on the test phone" opened the owner's phone without a name and the evening summary did not arrive, because that phone had never been opened. The summary now opens it by itself (with a test).
+- The calendar was left open and untouched during the second run: the WhatsApp booking appeared on it by itself.
+- During the second run every screen took 4 to 8 seconds. The cause was outside the app: a test run from another project was using every processor core on this PC, and the STAIRS database was idle. Before that started, screens opened in 0.4 to 1.1 seconds.
 - The script for the meeting is `docs/runbooks/demo-script.md`.
 - The backup video is not recorded: it is only worth recording once a real WhatsApp number is connected.
 
