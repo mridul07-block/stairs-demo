@@ -6,6 +6,11 @@ swaps the test phone for a real WhatsApp number.
 
 It takes about an hour. Meta's review of the five timed messages can take a few hours more.
 
+**Where it stands (18 December 2026).** The site is online and already knows its check word
+(`WHATSAPP_VERIFY_TOKEN`) and that the forms are drafts. The Meta app `STAIRS demo` under Branmart
+is filled in but not created: Meta asks for your Facebook password on the last step, and only you
+may type that. Start at Part 1, step 3.
+
 ## What is needed first
 
 | Thing                                    | Who has it                |
@@ -21,8 +26,9 @@ Branmart, not under a new business.
 ## Part 1. Make the Meta app (you, in the browser)
 
 1. Open `developers.facebook.com`, sign in, and choose **My Apps → Create App**.
-2. Use case: **Other**. Type: **Business**. Name it `STAIRS demo`. Pick the **Branmart** business.
-3. On the app's page, find **WhatsApp** and press **Set up**.
+2. App name `STAIRS demo`. Use case: under **Business messaging**, tick **Connect with customers
+   through WhatsApp**. Business portfolio: **Branmart** (it says "Business verification complete").
+3. On the last page press **Create app**. Meta asks for your Facebook password: type it yourself.
 4. Meta gives the app a **test number**. On **WhatsApp → API Setup**, note two things:
    - **Phone number ID**
    - **WhatsApp Business Account ID**
@@ -33,12 +39,14 @@ Branmart, not under a new business.
    Admin. **Add assets** → the app, full control. **Generate token** → pick the app, expiry
    **Never**, and tick `whatsapp_business_messaging` and `whatsapp_business_management`. Note it.
 
-These values are secrets. Put them only in `.env.local` on this PC and in the host's settings.
+These values are secrets. Put them only in `.env.hosted` on this PC and in the host's settings.
 Never in a chat, an email or a file that is shared.
 
 ## Part 2. Put the values in
 
-In `.env.local`, and the same in Vercel under **Settings → Environment Variables**:
+In `.env.hosted` on this PC. Then `pnpm hosted:env` sends them to Vercel without showing them. For
+a value that has a **Copy** button on Meta's page, `pnpm hosted:env --from-clipboard <NAME>` saves
+and sends it in one go, so it is never typed or seen.
 
 | Name                           | Value                                                      |
 | ------------------------------ | ---------------------------------------------------------- |
@@ -46,39 +54,44 @@ In `.env.local`, and the same in Vercel under **Settings → Environment Variabl
 | `WHATSAPP_BUSINESS_ACCOUNT_ID` | from step 4                                                |
 | `WHATSAPP_ACCESS_TOKEN`        | from step 7                                                |
 | `WHATSAPP_APP_SECRET`          | from step 6                                                |
-| `WHATSAPP_VERIFY_TOKEN`        | any 30 random letters and numbers that you make up         |
+| `WHATSAPP_VERIFY_TOKEN`        | already made and sent on 18 December 2026; leave it        |
 | `WHATSAPP_PUBLIC_NUMBER`       | the test number, digits only, starting with the country    |
 | `WHATSAPP_OWNER_NUMBER`        | the owner's number, digits only, starting with 91          |
-| `WHATSAPP_FLOWS_DRAFT`         | `true`                                                     |
-| `APP_URL`                      | the site's address, for example `https://stairs-demo.vercel.app` |
+| `WHATSAPP_FLOWS_DRAFT`         | `true` (already set)                                       |
+| `APP_URL`                      | `https://stairs-demo.vercel.app` (already set)             |
+
+After sending them, deploy once (`vercel deploy --prod`, or push a commit) so the site reads them.
 
 ## Part 3. Run the set-up commands (on this PC)
 
+These use the values in `.env.hosted`. (`pnpm whatsapp:setup` is the same thing with the values
+in `.env.local`, for trying against this PC.)
+
 ```
-pnpm whatsapp:setup key
+pnpm hosted:whatsapp key
 ```
 
 Makes the key that the forms are locked with and gives Meta the public half. Then copy the contents
-of `.secrets/whatsapp-flow-private.pem` into `WHATSAPP_FLOW_PRIVATE_KEY`, in `.env.local` and in
-Vercel. In `.env.local` it must be on one line, with `\n` where each line ended. Vercel accepts it
-pasted as it is.
+of `.secrets/whatsapp-flow-private.pem` into `WHATSAPP_FLOW_PRIVATE_KEY` in `.env.hosted`, on one
+line, with `\n` where each line ended, and run `pnpm hosted:env WHATSAPP_FLOW_PRIVATE_KEY`.
 
 ```
-pnpm whatsapp:setup flows --url https://<the site>
+pnpm hosted:whatsapp flows --url https://stairs-demo.vercel.app
 ```
 
 Uploads the two forms (book a visit; change or cancel). It prints two IDs the first time. Put them
-in `WHATSAPP_BOOKING_FLOW_ID` and `WHATSAPP_CHANGE_FLOW_ID`, here and in Vercel, then redeploy.
+in `WHATSAPP_BOOKING_FLOW_ID` and `WHATSAPP_CHANGE_FLOW_ID` in `.env.hosted`, run `pnpm hosted:env`,
+then redeploy.
 
 ```
-pnpm whatsapp:setup templates --target hosted
+pnpm hosted:whatsapp templates --target hosted
 ```
 
 Sends the five timed messages to Meta for approval: visit reminder, sessions low, package ending,
 missed you, and the owner's evening summary.
 
 ```
-pnpm whatsapp:setup check
+pnpm hosted:whatsapp check
 ```
 
 Shows the number, the two forms and the five messages with their status. Run it again later until
@@ -87,8 +100,8 @@ the five messages say `APPROVED`.
 ## Part 4. Point Meta at the site (you, in the browser)
 
 1. **WhatsApp → Configuration → Webhook → Edit.**
-   - Callback URL: `https://<the site>/api/whatsapp/webhook`
-   - Verify token: the same words as `WHATSAPP_VERIFY_TOKEN`
+   - Callback URL: `https://stairs-demo.vercel.app/api/whatsapp/webhook`
+   - Verify token: the value of `WHATSAPP_VERIFY_TOKEN` in `.env.hosted`
    - Press **Verify and save**. The site must already be online with the values from Part 2.
 2. Under **Webhook fields**, subscribe to **messages**.
 3. Open each form in **WhatsApp Manager → Account tools → Flows**. Each should say the endpoint is
@@ -99,7 +112,10 @@ the five messages say `APPROVED`.
 Reminders and the evening summary need the app to be woken every 5 minutes. Vercel's free plan
 only allows once a day, so the database does the waking. Do this part even if WhatsApp is not
 connected yet: the same timer keeps the sample day moving (`DEMO_PLAY_DAY=true`, see
-`going-online.md`). In the Supabase dashboard, open
+`going-online.md`).
+
+**Done for the online demo on 18 December 2026**, and checked: the site answers the timer with
+`200` every 5 minutes. To do it again on a new project, open the Supabase dashboard's
 **SQL Editor** and run this once, with the real address and the real `JOBS_SECRET`:
 
 ```sql
@@ -124,6 +140,10 @@ select cron.schedule(
 ```
 
 To stop it: `select cron.unschedule('stairs-tick');`
+
+To see its last runs and what the site answered:
+`select * from cron.job_run_details order by start_time desc limit 5;` and
+`select created, status_code from net._http_response order by created desc limit 5;`
 
 For a meeting, nobody has to wait for the timer: the test phone screen has **Send a timed message
 now** and **Run the schedule now**.

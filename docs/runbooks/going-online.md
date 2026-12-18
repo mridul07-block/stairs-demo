@@ -1,118 +1,120 @@
-# Putting the demo online
+# The demo online
 
-The demo runs on this PC today. This guide puts it on the internet so it can be opened on any
-phone or laptop. Two free accounts are used: **Supabase** holds the data and the sign-in, **Vercel**
-runs the site. Both are set to Mumbai.
+The demo is on the internet since 18 December 2026, so it can be opened on any phone or laptop.
+Two free accounts are used: **Supabase** holds the data and the sign-in, **Vercel** runs the site.
+Both are in Mumbai.
 
-About 40 minutes. Parts marked **you** need your sign-in; the rest is commands.
+## Where everything is
 
-## Part 1. The database (Supabase)
+| Thing            | Where                                                                 |
+| ---------------- | --------------------------------------------------------------------- |
+| The site         | `https://stairs-demo.vercel.app`                                      |
+| Its health check | `https://stairs-demo.vercel.app/api/health` answers `"database":"ok"` |
+| The six logins   | `.secrets/demo-logins-hosted.md` on this PC (never committed)         |
+| The code         | Private GitHub repository `mridul07-block/stairs-demo`                |
+| The site's host  | Vercel project `stairs-demo`, Hobby account, region `bom1`            |
+| The database     | Supabase project `stairs-demo`, organisation "Web Projects", Mumbai   |
+| Hosted settings  | `.env.hosted` on this PC (never committed), and the same in Vercel    |
 
-1. **You:** open `supabase.com/dashboard`, sign in, press **New project**.
-   - Name: `stairs-demo`
-   - Database password: let it generate one, and keep it somewhere safe
-   - Region: **South Asia (Mumbai)**
-   - Plan: Free
-2. **You:** when it is ready, open **Project Settings** and note:
-   - **Data API → Project URL**
-   - **API keys →** the `anon` key and the `service_role` key
-   - **Database → Connection string → Transaction pooler** (the one with port `6543`)
-   - the **project ref** (the short code in the address bar)
-3. **You:** **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign
-   up". Only the logins we create can get in.
+Pushing a commit to `main` on GitHub puts it online by itself, about a minute later.
 
-4. **You:** **Project Settings → Data API:** turn the Data API **off**. The app never uses it; only
-   our own server talks to the database.
-
-These are secrets. They go in `.env.hosted` on this PC (never committed) and in Vercel's settings.
-Never in a chat or an email.
-
-## Part 2. Fill the database (on this PC)
-
-Make a file `.env.hosted` beside `.env.local`, with the hosted values:
+## Before a meeting
 
 ```
-DATABASE_URL=<transaction pooler string, with the password>
-SUPABASE_URL=<project URL>
-SUPABASE_ANON_KEY=<anon key>
-SUPABASE_SERVICE_ROLE_KEY=<service_role key>
-JOBS_SECRET=<40 random letters and numbers>
-LINK_SECRET=<40 other random letters and numbers>
-APP_URL=<the site's address, known after Part 3>
-DEMO_PLAY_DAY=true
+pnpm hosted:reset
 ```
 
-`DEMO_PLAY_DAY=true` is for the demo only. Nobody sits at the front desk of a sample clinic, so
-the app plays that part: as the clock passes a visit it is checked in, started and finished, and
-the owner's Home keeps looking like a clinic at work. It runs each time the timer wakes the app
-(Part 5 of `whatsapp.md`, which is worth doing even before WhatsApp is connected). A real clinic
-leaves this line out.
+This rebuilds the sample clinic around today, so "today" is busy and nothing looks stale. It takes
+under a minute and leaves the logins alone. Then open the site once and sign in: the first page
+after a quiet spell takes a few seconds, the ones after it under a second.
 
-Then:
+A free Supabase project is paused after a week without use. If the site says the database fails,
+open the Supabase dashboard and press **Restore**; nothing is lost.
 
-```
-pnpm exec supabase link --project-ref <project ref>
-pnpm exec supabase db push
-```
+## Commands for the online copy
 
-The second command creates every table and rule. It asks for the database password.
+| Command                                 | What it does                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm hosted:reset`                     | Rebuild the sample clinic online, around today                                |
+| `pnpm hosted:users`                     | Make the branches and logins online (add `--new-passwords` for new passwords) |
+| `pnpm hosted:env`                       | Send every setting in `.env.hosted` to Vercel. Values are never shown         |
+| `pnpm hosted:env --from-clipboard NAME` | Save what you just copied as the setting `NAME`, then send it                 |
+| `pnpm hosted:whatsapp <step>`           | The WhatsApp set-up steps against the online copy (see `whatsapp.md`)         |
 
-```
-node --env-file=.env.hosted --conditions=react-server --import tsx scripts/demo-users.ts --target hosted
-node --env-file=.env.hosted --conditions=react-server --import tsx scripts/demo-reset.ts --target hosted
-```
+A changed setting reaches the site with the next deploy: push a commit, or run
+`vercel deploy --prod`.
 
-The first makes the five branches and the six logins; their passwords are written to
-`.secrets/demo-logins-hosted.md` on this PC. The second fills in the sample clients, visits, packages,
-leads and ads around today's date.
+## What is switched on, and why
 
-Both commands refuse to run if `--target` and the database address disagree, so the online demo
-and this PC can never be mixed up.
+- **Nobody can sign themselves up.** Supabase → Authentication → Sign In / Providers → "Allow new
+  users to sign up" is off. Only the logins we create get in.
+- **The Data API is off.** The app never uses it; only our own server talks to the database.
+- **Site URL** in Supabase → Authentication → URL Configuration is the site's address.
+- **The timer.** The database wakes the app every 5 minutes (`stairs-tick`, see Part 5 of
+  `whatsapp.md`). It sends the timed messages and, because `DEMO_PLAY_DAY=true`, keeps the sample
+  day moving.
+- **`DEMO_PLAY_DAY=true`** is for the demo only. Nobody sits at the front desk of a sample clinic,
+  so the app plays that part: as the clock passes a visit it is checked in, started and finished.
+  A real clinic leaves this setting out.
+- **The assistant's second opinion** needs `GEMINI_API_KEY`. Until it is set, the assistant works
+  from its word rules alone. To set it: get a free key at `aistudio.google.com/apikey` (Google asks
+  you to accept its terms first), press the key's **Copy** button, then run
+  `pnpm hosted:env --from-clipboard GEMINI_API_KEY` and deploy.
 
-## Part 3. The site (Vercel)
+## How it was set up (to do it again from nothing)
 
-1. **You:** open `vercel.com`, sign in to the Hobby account, **Add New → Project**.
-2. Either import the GitHub repository (if a private backup was made), or from this PC run
-   `pnpm dlx vercel` and follow the questions. The project already says Mumbai (`bom1`).
-3. **You:** in the project's **Settings → Environment Variables**, add every line of `.env.hosted`
-   for **Production**. Add the WhatsApp ones later, from `whatsapp.md`.
-4. Deploy. Vercel shows the address, for example `https://stairs-demo.vercel.app`.
-5. Put that address in `APP_URL` (in `.env.hosted` and in Vercel) and deploy once more, so links
-   sent to clients point to the right place.
-6. **You:** in Supabase, **Authentication → URL Configuration → Site URL:** the same address.
+1. **Supabase, in the browser, signed in:** New project, name `stairs-demo`, a generated database
+   password, region **South Asia (Mumbai)**, Free plan, Data API off. From the project note the
+   project URL, the **publishable** key, the **secret** key and the **Transaction pooler**
+   connection string (port `6543`).
+2. **`.env.hosted` on this PC**, beside `.env.local`:
 
-## Part 4. Check it
+   ```
+   DATABASE_URL=<transaction pooler string, port 6543, with the password>
+   SUPABASE_URL=<project URL>
+   SUPABASE_ANON_KEY=<publishable key>
+   SUPABASE_SERVICE_ROLE_KEY=<secret key>
+   JOBS_SECRET=<48 random letters and numbers>
+   LINK_SECRET=<48 other random letters and numbers>
+   APP_URL=https://stairs-demo.vercel.app
+   DEMO_PLAY_DAY=true
+   ```
 
-- `https://<the site>/api/health` should answer `"database":"ok"`.
-- Sign in as the owner (from `.secrets/demo-logins-hosted.md`). Home shows today's figures.
+   These are secrets. They live in this file and in Vercel's settings, never in a chat or email.
+
+3. **Tables and rules.** With the same string but port `5432` (the session pooler):
+
+   ```
+   pnpm exec supabase db push --db-url "<session pooler string>"
+   ```
+
+4. **Logins and sample data:** `pnpm hosted:users`, then `pnpm hosted:reset`. Both refuse to run
+   if the database address is this PC's, so the online copy and this PC can never be mixed up.
+5. **Vercel, from this PC:** `vercel link` (Hobby account, project `stairs-demo`),
+   `vercel git connect` for the GitHub repository, `pnpm hosted:env`, `vercel deploy --prod`.
+6. **Supabase, in the browser:** sign-ups off and the Site URL, as listed above.
+7. **The timer:** Part 5 of [whatsapp.md](whatsapp.md).
+
+## Check it
+
+- `/api/health` answers `"database":"ok"` and the short code of the latest commit.
+- Sign in as the owner. Home shows today's figures.
 - Open the same address on a phone.
-- Use **Leads → WhatsApp test phone** to book a visit as a new person; it should appear on the
-  calendar.
-
-## Part 5. The timer, and real WhatsApp
-
-Both are in [whatsapp.md](whatsapp.md): the timer in Part 5 there (it is needed even without real
-WhatsApp, for the test phone's reminders to go out on their own), real WhatsApp in the rest.
-
-## On the morning of a meeting
-
-```
-node --env-file=.env.hosted --conditions=react-server --import tsx scripts/demo-reset.ts --target hosted
-```
-
-This rebuilds the sample data around today, so "today" is busy and nothing looks stale. It leaves
-the logins alone. Then open the site once: the free database sleeps when nobody has used it for a
-while, and the first page after a sleep is slow.
-
-A free Supabase project is paused after a week without use. Open the dashboard and press
-**Restore** if that happens; nothing is lost.
+- **Leads → WhatsApp test phone:** book a visit as a new person; it appears on the calendar.
 
 ## If something goes wrong
 
-| What you see                         | Likely cause                                                       |
-| ------------------------------------ | ------------------------------------------------------------------ |
-| Health check says the database fails | `DATABASE_URL` in Vercel is not the port 6543 pooler string        |
-| Sign-in says wrong password          | The logins were made on this PC's database, not the hosted one     |
-| Sign-in works, then every page is empty | The sample data was not filled: run the reset in Part 2          |
-| Client link opens "not found"        | `LINK_SECRET` in Vercel differs from the one used to make the link |
-| Links in messages point at 127.0.0.1 | `APP_URL` is not set in Vercel                                     |
+| What you see                            | Likely cause                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Health check says the database fails    | The Supabase project is paused (press Restore), or `DATABASE_URL` in Vercel is not the port 6543 string |
+| Sign-in says wrong password             | The password is from this PC's list, not `.secrets/demo-logins-hosted.md`                               |
+| Sign-in works, then every page is empty | The sample data was not filled: run `pnpm hosted:reset`                                                 |
+| Client link opens "not found"           | `LINK_SECRET` in Vercel differs from the one used to make the link                                      |
+| Links in messages point at 127.0.0.1    | `APP_URL` is not set in Vercel                                                                          |
+| A screen never finishes loading         | See the note below                                                                                      |
+
+**A fault already paid for.** On the first day online, Home and Team never finished loading. The
+shared connection pooler lends a real database connection for one question at a time, and the
+database library was sending a second question before the first was answered; the second answer
+was lost. `src/db/client.ts` now sends questions one at a time (`oneAtATime`), with a test that
+fails if that is ever undone. If a screen hangs again after a library upgrade, look there first.

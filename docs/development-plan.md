@@ -173,8 +173,8 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 
 | When | What |
 |---|---|
-| Before step 5 | Meta app and test number under Branmart (click-by-click steps will be given); phones to register, 5 at most |
-| Before going online | OK to create the hosted Supabase project and the Vercel project |
+| Now | Your Facebook password on Meta's last "Create app" step, then the phones to register (5 at most) and their codes: `docs/runbooks/whatsapp.md` |
+| Now | Accept Google AI Studio's terms for the free Gemini key: `docs/runbooks/going-online.md` |
 | Before the meeting | The date, and the owner's WhatsApp number |
 | Separate, urgent | Check existing WhatsApp accounts are billed in INR before 31 December 2026 |
 
@@ -258,7 +258,7 @@ Known and left for a real clinic, not the demo:
 - `/api/health` tells anyone the short version, region and whether the database answers.
 - A link sent by WhatsApp stays readable in that chat's history to staff who work leads. The front desk can make the same link themselves, so this gives them nothing new.
 - The app connects as the owner of its tables. A separate, weaker database login for the app would add one more wall.
-- Not looked at: known weaknesses in the packages we depend on (run `pnpm audit` before a real launch), and the settings of the hosted Supabase and Vercel projects, which do not exist yet.
+- Not looked at: known weaknesses in the packages we depend on (run `pnpm audit` before a real launch). The hosted Supabase and Vercel projects were set up after this review; what is switched on there is listed in `docs/runbooks/going-online.md`.
 
 **Left as it is, on purpose.**
 
@@ -275,7 +275,20 @@ Known and left for a real clinic, not the demo:
 - The script for the meeting is `docs/runbooks/demo-script.md`.
 - The backup video is not recorded: it is only worth recording once a real WhatsApp number is connected.
 
-**Not done, because each needs you.** Listed in `README.md` under Hosting and in the two runbooks: the hosted Supabase project and Vercel project (your sign-in), the Meta app and number, the meeting date and the owner's WhatsApp number.
+**Online, 18 December 2026.** The demo is at `https://stairs-demo.vercel.app` (Vercel project `stairs-demo`, Hobby, `bom1`; Supabase project `stairs-demo`, Mumbai, free). The code is in the private GitHub repository `mridul07-block/stairs-demo`, and a push to `main` goes online by itself. `docs/runbooks/going-online.md` says where everything is.
+
+- All four migrations applied with `supabase db push`; six logins and the sample clinic created with the same commands as on this PC (`pnpm hosted:users`, `pnpm hosted:reset`).
+- In Supabase: public sign-up off, Data API off (the public data address returns nothing), Site URL set.
+- The database wakes the app every 5 minutes (`pg_cron` and `pg_net`, the secret kept in Supabase's vault). Checked from the database's own record: the site answers `200`, and refuses a call without the secret with `401`.
+- **A fault found online and fixed.** Home and Team never finished loading, and the timer failed. Cause: Supabase's shared pooler lends a real connection for one question at a time, and the database library wrote a second question behind the first before its answer came, so the second answer was lost. It never shows on this PC, where there is no pooler. The app now sends questions one at a time (`oneAtATime` in `src/db/client.ts`), with a test that fails if the library's behaviour or our guard changes. The link to the hosted database is now encrypted as well.
+- After the fix, signed in as the owner on the live site: Home 0.8 s, Calendar 0.6 s, Clients 0.4 s, Packages 0.6 s, Leads 0.2 s, Marketing 0.15 s, Team 0.4 s, Settings 0.4 s, test phone 0.7 s. The first page after a quiet spell takes about 4 s. Front desk, physio and marketing logins are each sent away from the screens they may not open.
+- Checked by script, not in a browser: the screens above. Signing in on the live site in Chrome, at phone and desktop widths, is left for you (it means typing a password into a web page).
+
+**Not done, because each needs you.**
+
+- **Gemini key.** Google's AI Studio asks for its terms to be accepted and an "I am 18 or older" box to be ticked before it gives a free key. After that: press the key's Copy button and run `pnpm hosted:env --from-clipboard GEMINI_API_KEY`, then deploy. The request to Gemini has not been tried against the real service yet; until the key is set the assistant uses its word rules, as before.
+- **Real WhatsApp.** The Meta app `STAIRS demo` under Branmart is filled in up to the last button; Meta then asks for your Facebook password. After that come the phones to register and their codes, and the owner's number. `docs/runbooks/whatsapp.md` starts from exactly there. The site already has its check word and the draft-forms setting.
+- The meeting date, the owner's WhatsApp number, and the backup video.
 
 **To do when going online (step 8), from the database review:**
 

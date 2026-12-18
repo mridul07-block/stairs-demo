@@ -37,6 +37,10 @@ Check it: <http://127.0.0.1:3100/api/health> should answer `"database":"ok"`.
 | `pnpm demo:users --target local` | Create the branches and the six demo logins (add `--new-passwords` to change passwords) |
 | `pnpm demo:reset --target local` | Rebuild the whole sample clinic around today. Run it on the morning of a meeting. Add `--at "2027-01-12 10:20"` to pretend it is that moment |
 | `pnpm whatsapp:setup <step>` | Connect a real WhatsApp number: `key`, `flows --url …`, `templates --target …`, `check` |
+| `pnpm hosted:reset` | Rebuild the sample clinic on the online copy. Run it on the morning of a meeting |
+| `pnpm hosted:users` | Create the branches and logins on the online copy |
+| `pnpm hosted:env` | Send the settings in `.env.hosted` to Vercel without showing them (`--from-clipboard NAME` saves what you just copied first) |
+| `pnpm hosted:whatsapp <step>` | The WhatsApp steps, with the online copy's settings |
 
 Commands that write to a database need `--target local` or `--target hosted`, so the online copy is never changed by accident.
 
@@ -53,7 +57,7 @@ With `DEMO_PLAY_DAY=true` in `.env.local` the app plays the front desk's part wh
 | Guide | For |
 |---|---|
 | [docs/runbooks/demo-script.md](docs/runbooks/demo-script.md) | Showing the demo: the seven scenes, click by click, and what to say |
-| [docs/runbooks/going-online.md](docs/runbooks/going-online.md) | Putting the demo on the internet (Supabase and Vercel), click by click |
+| [docs/runbooks/going-online.md](docs/runbooks/going-online.md) | The online copy: where everything is, what to run before a meeting, how it was set up |
 | [docs/runbooks/whatsapp.md](docs/runbooks/whatsapp.md) | Connecting a real WhatsApp number through Meta, and the timed jobs |
 
 ## Folders
@@ -72,7 +76,9 @@ With `DEMO_PLAY_DAY=true` in `.env.local` the app plays the front desk's part wh
 
 ## Hosting
 
-Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and sign-in. Nothing is online yet: [docs/runbooks/going-online.md](docs/runbooks/going-online.md) has the steps, and the two accounts are yours to sign in to.
+Vercel (Mumbai, `bom1`) for the app and Supabase (Mumbai) for the database and sign-in. The demo is online at <https://stairs-demo.vercel.app>; its six logins are in `.secrets/demo-logins-hosted.md` on this PC. A push to `main` on GitHub (`mridul07-block/stairs-demo`, private) goes online by itself. [docs/runbooks/going-online.md](docs/runbooks/going-online.md) says where everything is, what to run before a meeting, and how it was set up.
+
+Still to do, and each needs you: the free Gemini key (Google's terms) and the Meta app for real WhatsApp (your Facebook password, the phones and their codes). Both guides say exactly where each one stands.
 
 ## Optional: a second opinion for the assistant
 
