@@ -42,7 +42,7 @@ Commands that write to a database need `--target local` or `--target hosted`, so
 
 ## Showing it without WhatsApp
 
-**WhatsApp test phone** (in the owner's menu) plays the whole WhatsApp journey inside the app: a new person from an ad, a client booking or changing a visit, the fee warning, the owner's evening summary. It runs the same steps a real phone does and sends nothing to anyone.
+**WhatsApp test phone** (a button on the Leads screen) plays the whole WhatsApp journey inside the app: a new person from an ad, a client booking or changing a visit, the fee warning, the owner's evening summary. It runs the same steps a real phone does and sends nothing to anyone.
 
 ## A day that keeps moving
 
@@ -52,6 +52,7 @@ With `DEMO_PLAY_DAY=true` in `.env.local` the app plays the front desk's part wh
 
 | Guide | For |
 |---|---|
+| [docs/runbooks/demo-script.md](docs/runbooks/demo-script.md) | Showing the demo: the seven scenes, click by click, and what to say |
 | [docs/runbooks/going-online.md](docs/runbooks/going-online.md) | Putting the demo on the internet (Supabase and Vercel), click by click |
 | [docs/runbooks/whatsapp.md](docs/runbooks/whatsapp.md) | Connecting a real WhatsApp number through Meta, and the timed jobs |
 

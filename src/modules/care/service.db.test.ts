@@ -25,6 +25,7 @@ import {
   type Role,
 } from '@/modules/access';
 import { createLink, openLink, type OpenLink } from '@/modules/links';
+import { liveVersion } from '@/modules/scheduling';
 import {
   clientCare,
   intakeStart,
@@ -283,6 +284,36 @@ describe.skipIf(!local)('care, against the database', () => {
       saveIntake(db, actor, { link: open, form: { ...FORM, consent: false } }, now),
     ).rejects.toThrow();
     expect(await openLink(db, again.token, now)).not.toBeNull();
+  });
+
+  it('sending the form tells open calendars that the visit has changed', async () => {
+    const clientId = await newClient();
+    // A visit still to come, in the small hours three weeks out, when nobody real is booked.
+    const startsAt = atIst(addDays(istDay(now), 21), 60);
+    const [visit] = await db
+      .insert(appointment)
+      .values({
+        branchId,
+        staffId: physio.staff.id,
+        clientId,
+        serviceId,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + 45 * 60_000),
+        status: 'booked',
+        firstVisit: true,
+        pricePaise: 100,
+      })
+      .returning({ id: appointment.id });
+    if (!visit) throw new Error('no visit');
+    const before = await liveVersion(db, branchId);
+
+    const made = await createLink(db, SYSTEM, { clientId, purpose: 'intake' }, now);
+    const link = (await openLink(db, made.token, now)) as OpenLink;
+    const saved = await saveIntake(db, { kind: 'client', clientId }, { link, form: FORM }, now);
+
+    const [row] = await db.select().from(intake).where(eq(intake.id, saved.intakeId));
+    expect(row?.appointmentId).toBe(visit.id);
+    expect(await liveVersion(db, branchId)).toBeGreaterThan(before);
   });
 
   it("a client's link cannot write another client's form", async () => {

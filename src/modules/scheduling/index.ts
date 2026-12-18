@@ -16,6 +16,7 @@ export {
   cancelVisit,
   changeCost,
   keepSlot,
+  markVisitChanged,
   moveVisit,
   stepVisit,
   type Booked,

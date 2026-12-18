@@ -522,6 +522,15 @@ const FROM: Record<Step, readonly string[]> = {
   no_show: ['booked'],
 };
 
+/**
+ * Tells open calendars that something shown with this visit has changed although the visit
+ * itself has not: the client has just sent their form, for one. Writing the row is enough,
+ * because the database gives every written visit the next change number.
+ */
+export async function markVisitChanged(tx: Tx, visitId: string): Promise<void> {
+  await tx.update(appointment).set({ changeNo: 0 }).where(eq(appointment.id, visitId));
+}
+
 /** Check in, start, finish, or mark that the client did not come. */
 export async function stepVisit(
   db: Db,

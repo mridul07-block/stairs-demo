@@ -14,7 +14,7 @@ import { UserError } from '@/lib/result';
 import { AccessDeniedError, assertActor, type Actor } from '@/modules/access';
 import { audit } from '@/modules/audit';
 import { spendLink, type OpenLink } from '@/modules/links';
-import { stepVisit } from '@/modules/scheduling';
+import { markVisitChanged, stepVisit } from '@/modules/scheduling';
 import {
   intakeFormSchema,
   intakeRow,
@@ -113,6 +113,8 @@ export async function saveIntake(
         .returning({ id: intake.id });
       if (!made) throw new Error('no intake row');
       await audit(tx, actor, 'intake.submit', 'intake', made.id, { linkId: link.linkId });
+      // The front desk may have this visit open: its panel should say "filled in" by itself.
+      if (visit) await markVisitChanged(tx, visit.id);
       return { intakeId: made.id };
     }),
   );

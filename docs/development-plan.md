@@ -205,7 +205,7 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 
 **Step 2, done 18 December 2026.** The full data model, the settings every rule reads from, the charts, and the sample-data generator.
 
-- `pnpm demo:reset --target local` rebuilds the whole sample clinic around today in about half a minute: 49 invented staff, about 3,000 clients, about 32,000 visits and 6,000 leads, the same story every run. `--at "2027-01-12 10:20"` pretends it is that moment.
+- `pnpm demo:reset --target local` rebuilds the whole sample clinic around today in about half a minute: 49 invented staff, about 3,000 clients, about 32,000 visits and 6,000 leads, the same story every run (exact counts shift a little with the time of day it is run; the story figures do not). `--at "2027-01-12 10:20"` pretends it is that moment.
 - The story comes out of the data itself: Koramangala 89% full, Indiranagar 81%, Ulsoor 76%, New BEL Road 64%, Whitefield 58%. Mornings and evenings are near full, 12 to 2 pm and Saturday afternoon are quiet.
 - A client's need, form answers, exercises and ad source fit each other (a shoulder client has shoulder exercises).
 
@@ -265,6 +265,12 @@ Known and left for a real clinic, not the demo:
 - A client's total counts sessions added by hand, so a 10-session package with one given back reads "1 of 11".
 - A sports massage therapist's role reads "Physio" in Settings: the role decides what they may open, the service list says what they give.
 - Two things only a real clinic's load would show: an hours change racing a booking made in the same second, and how many leads a day is "too slow to answer" (fixed thresholds, not yet settings).
+
+**Rehearsal, 18 December 2026.** The seven scenes were run in order on fresh sample data, in Chrome on this PC: a lead from an ad booking on the test phone, the visit appearing on the calendar by itself, check-in and the short form, selling Fit2Run all-inclusive (₹45,000, five balances), a late move showing the ₹600 fee before confirming, the owner's Home, and the evening summary. Home's "received today" matched a direct count from the database.
+
+- One fault found and fixed: when a client sent the form, an open visit panel kept saying "Not filled in yet" until the page was reloaded. Sending the form now gives the visit the next change number, so the panel updates by itself (with a test).
+- The script for the meeting is `docs/runbooks/demo-script.md`.
+- The backup video is not recorded: it is only worth recording once a real WhatsApp number is connected.
 
 **Not done, because each needs you.** Listed in `README.md` under Hosting and in the two runbooks: the hosted Supabase project and Vercel project (your sign-in), the Meta app and number, the meeting date and the owner's WhatsApp number.
 
