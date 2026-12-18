@@ -1,12 +1,14 @@
 /**
  * Creates the five branches and the six demo logins, one per role. Safe to run again: it adds
  * what is missing and leaves existing passwords alone unless `--new-passwords` is given.
+ * `--one-password` gives all six the same password, easy to type when showing the demo.
  *
  *   pnpm demo:users --target local
+ *   pnpm demo:users --target local --new-passwords --one-password
  *
  * Passwords are written to .secrets/demo-logins.md, which git ignores. Nothing is printed.
  */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { createDb } from '@/db/client';
@@ -105,10 +107,31 @@ const LOGINS: { email: string; fullName: string; role: Role; title: string; bran
     },
   ];
 
+/** Two words and four random digits: easy to type in front of a client, not easy to guess. */
+function easyPassword(): string {
+  const words = [
+    'Physio',
+    'Stretch',
+    'Recovery',
+    'Mobility',
+    'Balance',
+    'Stride',
+    'Posture',
+    'Core',
+  ];
+  const pick = () => words[randomInt(words.length)] ?? 'Physio';
+  return `${pick()}-${pick()}-${String(randomInt(1000, 10000))}`;
+}
+
 async function main() {
   const env = serverEnv();
   const target = readTarget(process.argv.slice(2), env.DATABASE_URL);
   const newPasswords = process.argv.includes('--new-passwords');
+  // DEMO_PASSWORD lets this computer's copy take the same password as the online one.
+  const shared = process.argv.includes('--one-password')
+    ? (process.env.DEMO_PASSWORD ?? easyPassword())
+    : null;
+  const makePassword = () => shared ?? randomBytes(9).toString('base64url');
   if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set.');
   const { db, close } = createDb(env.DATABASE_URL, { max: 1 });
   const admin = supabaseAdmin();
@@ -140,7 +163,7 @@ async function main() {
       let authUserId = existing.get(login.email);
       let password: string | null = null;
       if (!authUserId) {
-        password = randomBytes(9).toString('base64url');
+        password = makePassword();
         const { data, error } = await admin.auth.admin.createUser({
           email: login.email,
           password,
@@ -149,7 +172,7 @@ async function main() {
         if (error) throw error;
         authUserId = data.user.id;
       } else if (newPasswords) {
-        password = randomBytes(9).toString('base64url');
+        password = makePassword();
         const { error } = await admin.auth.admin.updateUserById(authUserId, { password });
         if (error) throw error;
       }
@@ -190,6 +213,7 @@ async function main() {
           '',
           'Sample people for the demo. Do not commit this file.',
           '',
+          ...(shared ? [`**One password for all six:** \`${shared}\``, ''] : []),
           '| Role | Name | Email | Password |',
           '|---|---|---|---|',
           ...lines,
