@@ -103,9 +103,9 @@ describe('urgent words', () => {
 describe('the assistant with someone new', () => {
   const formOf = (decision: Decision) => decision.say.find((message) => message.kind === 'form');
 
-  it('welcomes them by name with the booking form in the same message, and asks nothing', () => {
+  it('welcomes them by name and offers the booking form, asking nothing', () => {
     const decision = decide(base, text('Hello'));
-    expect(kinds(decision)).toEqual(['form']);
+    expect(kinds(decision)).toEqual(['text', 'form']);
     const form = formOf(decision);
     expect(form?.kind === 'form' && form.form).toBe('booking');
     expect(said(decision)).toContain('Hi Meera 👋 Welcome to *STAIRS Physiotherapy & Fitness*.');
@@ -115,7 +115,7 @@ describe('the assistant with someone new', () => {
   it('names the ad they came from', () => {
     const decision = decide({ ...base, adName: 'Knee pain when you run?' }, text('Hi'));
     expect(said(decision)).toContain('Thank you for your interest in “Knee pain when you run?”.');
-    expect(kinds(decision)).toEqual(['form']);
+    expect(kinds(decision)).toEqual(['text', 'form']);
   });
 
   it('answers a question in the first message, then offers the form', () => {

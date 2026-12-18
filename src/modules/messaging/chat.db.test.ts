@@ -167,7 +167,7 @@ describe.skipIf(!local)('the WhatsApp assistant, against the database', () => {
     const replies = await said(chat.id);
     // A simulated chat is stored and never sent.
     expect(replies.every((row) => row.status === 'not_configured')).toBe(true);
-    expect(replies.map((row) => row.kind)).toEqual(['form']);
+    expect(replies.map((row) => row.kind)).toEqual(['text', 'form']);
     expect(replies[0]?.body).toContain('Knee pain when you run?');
 
     const token = await lastToken(chat.id);

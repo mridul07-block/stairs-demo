@@ -51,10 +51,11 @@ export const TEXT = {
   /** The first reply to someone new. It sits on top of the booking form. */
   welcome(name: string | null, adName: string | null): string {
     const hi = `${name ? `Hi ${name} 👋` : 'Hello 👋'} Welcome to *STAIRS Physiotherapy & Fitness*.`;
-    return adName ? `${hi}\nThank you for your interest in “${adName}”.` : hi;
+    const ad = adName ? `\nThank you for your interest in “${adName}”.` : '';
+    return `${hi}${ad}\n\nI am the STAIRS assistant. I can book your visit, share our prices and branches, or connect you with our team.`;
   },
   bookFirstVisit:
-    'I am the STAIRS assistant. I can book your visit, share our prices and branches, or connect you with our team.\n\n📅 Book your first visit in about a minute: choose a branch, a time that suits you, and who you would like to see.',
+    '📅 Book your first visit in about a minute: choose a branch, a time that suits you, and who you would like to see.',
   bookAfterAnswer: '📅 Whenever you are ready, you can book your visit here in about a minute.',
 
   /** The line a known client gets at the top of the menu. */

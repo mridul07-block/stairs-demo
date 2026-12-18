@@ -160,11 +160,16 @@ function decideForNewPerson(context: BotContext, content: InboundContent): Decis
     pressed === 'menu.prices' ? factAnswer('prices', context) : factAnswer(intent, context);
 
   if (!greeted) {
-    const welcome = TEXT.welcome(first(context.displayName) || null, context.adName);
-    // A question asked in the first message is answered first, then the form is offered.
+    // The welcome is its own message: while a form is a draft, WhatsApp replaces the words on
+    // the form's message with its own test line. A question in the first message is answered
+    // between the two.
+    const welcome: Outgoing = {
+      kind: 'text',
+      body: TEXT.welcome(first(context.displayName) || null, context.adName),
+    };
     const say: Outgoing[] = fact
-      ? [{ kind: 'text', body: welcome }, fact, bookForm(TEXT.bookAfterAnswer)]
-      : [bookForm(`${welcome}\n\n${TEXT.bookFirstVisit}`)];
+      ? [welcome, fact, bookForm(TEXT.bookAfterAnswer)]
+      : [welcome, bookForm(TEXT.bookFirstVisit)];
     return { say, step: { greeted: true } };
   }
   if (fact)
