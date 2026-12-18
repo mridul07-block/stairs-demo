@@ -18,14 +18,17 @@ export function PayForm({
   feeId,
   amountPaise,
   label,
+  done,
 }: {
   appointmentId?: string;
   feeId?: string;
   amountPaise: number;
   label: string;
+  /** Where to go once it is recorded, when the form sits in its own panel. */
+  done?: string;
 }) {
   const [method, setMethod] = useState<(typeof METHODS)[number][0]>('upi');
-  const { run, pending, problem } = useAct();
+  const { run, pending, problem } = useAct(done);
   return (
     <form
       className="pay"

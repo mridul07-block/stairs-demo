@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { PG, pgCode, type Db } from '@/db';
+import { eq } from 'drizzle-orm';
 import { client } from '@/db/schema';
 import { UserError } from '@/lib/result';
 import { assertActor, type Actor } from '@/modules/access';
@@ -59,6 +60,50 @@ export async function addClient(
   } catch (error) {
     if (pgCode(error) === PG.unique) {
       throw new UserError('A client with that phone number already exists.');
+    }
+    throw error;
+  }
+}
+
+export const clientChangeSchema = newClientSchema.extend({ id: z.uuid() });
+
+/** Changes a client's name, number, home branch or the one line on why they come. */
+export async function updateClient(
+  db: Db,
+  actor: Actor,
+  input: z.input<typeof clientChangeSchema>,
+): Promise<void> {
+  const parsed = clientChangeSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new UserError('Check the name and the phone number: ten digits, or with +91.');
+  }
+  const ask = parsed.data;
+  try {
+    await db.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ homeBranchId: client.homeBranchId })
+        .from(client)
+        .where(eq(client.id, ask.id))
+        .limit(1)
+        .for('update');
+      if (!before) throw new UserError('That client could not be found.');
+      // They must be allowed where the client is now, and where the client is being moved to.
+      assertActor(actor, 'clients.edit', { branchId: before.homeBranchId });
+      assertActor(actor, 'clients.edit', { branchId: ask.branchId });
+      await tx
+        .update(client)
+        .set({
+          fullName: ask.fullName,
+          phone: normalPhone(ask.phone),
+          homeBranchId: ask.branchId,
+          need: ask.need ? ask.need : null,
+        })
+        .where(eq(client.id, ask.id));
+      await audit(tx, actor, 'client.change', 'client', ask.id);
+    });
+  } catch (error) {
+    if (pgCode(error) === PG.unique) {
+      throw new UserError('Another client already has that phone number.');
     }
     throw error;
   }

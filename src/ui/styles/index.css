@@ -18,3 +18,12 @@
 @import './theme/overlays.css';
 @import './theme/responsive.css';
 @import './app.css';
+@import './screens/marketing.css';
+@import './screens/team.css';
+@import './screens/leads.css';
+@import './screens/care.css';
+@import './screens/clients.css';
+@import './screens/packages.css';
+@import './screens/home.css';
+@import './screens/settings.css';
+@import './screens/whatsapp.css';

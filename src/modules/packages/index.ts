@@ -19,3 +19,22 @@ export {
 export { addFee } from './fees';
 export { walletOf, walletsOf, type WalletLine, type WalletPackage } from './queries';
 export { adjustSessions, sellPackage, takePayment, waiveFee, type Sold } from './service';
+export {
+  PACKAGE_TABS,
+  packageBoard,
+  type PackageBoard,
+  type PackageRow,
+  type PackageTab,
+} from './board';
+export {
+  builderServices,
+  contentsOf,
+  previewType,
+  priceList,
+  saveType,
+  validityWords,
+  type BuilderService,
+  type ListedType,
+  type TypeInput,
+  type TypeLine,
+} from './catalogue';
