@@ -1,0 +1,131 @@
+/* Side panel and message */
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(26rem, 100vw);
+  background: var(--surface);
+  box-shadow: var(--float);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  animation: slide 0.18s ease-out;
+}
+@keyframes slide {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 {
+  font-size: 1.3rem;
+}
+.round {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+}
+.round:hover {
+  background: var(--hover);
+}
+.sheet-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+.visit-sum {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.svc {
+  font-weight: 650;
+  padding: 0.1rem 0.7rem;
+  border-radius: 99px;
+}
+.sheet-body .facts {
+  margin-bottom: 1.1rem;
+}
+.sheet-body .advice {
+  margin: 0.9rem 0 1.1rem;
+}
+form {
+  display: grid;
+  gap: 1rem;
+}
+form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+form input,
+form select {
+  font-weight: 400;
+  width: 100%;
+}
+form .note {
+  margin: 0;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 2rem);
+  opacity: 0;
+  visibility: hidden;
+  background: #16191d;
+  color: #fff;
+  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  min-height: 3.2rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 40;
+  transition: 0.2s;
+  max-width: calc(100vw - 1.5rem);
+}
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+.toast span {
+  padding-right: 0.6rem;
+}
+.toast button {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 8px;
+  background: #fff;
+  color: #16191d;
+  font-weight: 700;
+}
+.tabs {
+  display: none;
+}
+.all {
+  display: grid;
+  gap: 0.25rem;
+}
+.all a {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0 0.75rem;
+  border-radius: var(--r);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.all a:hover {
+  background: var(--hover);
+}

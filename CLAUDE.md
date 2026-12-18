@@ -12,7 +12,7 @@ A sales demo for STAIRS Physiotherapy & Fitness. Sample data only. The user is n
 
 1. Only `src/db` opens database connections. The server is the only reader and writer; the browser never calls Supabase.
 2. Every table has row-level security on with no public policy. Access is enforced in `src/modules/access`; every write and read checks it. Deny by default.
-3. Screens import a module only through its `index.ts` (`@/modules/<name>`).
+3. Screens import a module only through its `index.ts` (`@/modules/<name>`). Browser code may also import its `actions.ts`, and nothing else.
 4. One database connection per instance: inside a transaction use the `tx` you were given, never `appDb()` again.
 5. Money is whole paise (integers). Times are stored in UTC and shown in India time.
 6. Every business rule that STAIRS might change is a setting, not a constant.
@@ -32,6 +32,9 @@ A sales demo for STAIRS Physiotherapy & Fitness. Sample data only. The user is n
 
 - `pnpm verify` must pass before each commit.
 - After any migration or schema change: run the `database-reviewer` agent.
+- Migrations: generate with `pnpm db:generate`; hand-written SQL (triggers, exclusion rules, revokes) goes in a `drizzle-kit generate --custom` file. Never `drizzle-kit push`. Every table: RLS on, no policies; `updated_at` tables add the `set_updated_at` trigger.
+- Commands that write to a database take `--target local|hosted` (see `scripts/lib/target.ts`).
+- A constant shared by server and browser code lives in a plain file, never in a `'use client'` file: the server would get a reference, not the value.
 - Check screens in Claude in Chrome on the user's own PC, at phone and desktop widths, in both text sizes. No headless browser.
 - Local database uses ports 553xx so it can run beside other projects. App runs on port 3100.
 - Next.js traps already paid for: no app-wide `loading.tsx`; do not set cookies in a server-action response; `/p/*` needs `Referrer-Policy: same-origin`.

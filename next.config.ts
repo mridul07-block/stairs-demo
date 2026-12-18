@@ -1,8 +1,22 @@
 import type { NextConfig } from 'next';
 
+/**
+ * No page is ever shown inside another site's frame. On this PC only, the app may frame itself,
+ * so several screen widths can be checked side by side in one browser tab.
+ */
+const local = process.env.NODE_ENV === 'development';
+const frameHeaders = [
+  { key: 'X-Frame-Options', value: local ? 'SAMEORIGIN' : 'DENY' },
+  { key: 'Content-Security-Policy', value: `frame-ancestors ${local ? "'self'" : "'none'"}` },
+];
+
 const nextConfig: NextConfig = {
+  // The dev badge sits on top of the "Demo, sample data" label.
+  devIndicators: false,
   reactStrictMode: true,
   poweredByHeader: false,
+  // The app is opened at 127.0.0.1 on this PC; let the dev server's live reload answer it.
+  allowedDevOrigins: ['127.0.0.1'],
   headers() {
     return Promise.resolve([
       {
@@ -10,8 +24,7 @@ const nextConfig: NextConfig = {
         // guessing of file types, and search engines leave the whole demo alone.
         source: '/:path*',
         headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          ...frameHeaders,
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },

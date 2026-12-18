@@ -15,6 +15,7 @@ You need Node 24, pnpm 12 and Docker Desktop (running).
 pnpm install
 pnpm db:start        # local Supabase database in Docker (its own ports, 553xx)
 cp .env.example .env.local   # then fill the keys from: pnpm db:status
+pnpm demo:users --target local   # five branches and six logins; passwords land in .secrets/
 pnpm dev             # http://127.0.0.1:3100
 ```
 
@@ -30,6 +31,7 @@ Check it: <http://127.0.0.1:3100/api/health> should answer `"database":"ok"`.
 | `pnpm db:start` / `pnpm db:stop` | Start or stop the local database |
 | `pnpm db:reset` | Empty the local database and apply every migration again |
 | `pnpm db:generate` | Turn a change in `src/db/schema` into a migration file |
+| `pnpm demo:users --target local` | Create the branches and the six demo logins (add `--new-passwords` to change passwords) |
 
 ## Folders
 

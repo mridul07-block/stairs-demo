@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { Wix_Madefor_Text } from 'next/font/google';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { TEXT_COOKIE } from '@/ui/shell/text-cookie';
+import '@/ui/styles/index.css';
+
+/** Their website's font has no rupee sign; this one does. */
+const font = Wix_Madefor_Text({ subsets: ['latin'], variable: '--font-wix', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: 'STAIRS', template: '%s · STAIRS' },
@@ -9,9 +16,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const bigger = (await cookies()).get(TEXT_COOKIE)?.value === 'bigger';
   return (
-    <html lang="en-IN">
+    <html
+      lang="en-IN"
+      className={[font.variable, bigger ? 'bigger' : ''].filter(Boolean).join(' ')}
+    >
       <body>{children}</body>
     </html>
   );

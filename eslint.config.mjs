@@ -70,7 +70,8 @@ export default defineConfig(
   },
   {
     // Screens and routes use a module only through its index.ts, so each module keeps one front
-    // door. Inside a module, files import each other by relative path.
+    // door. The one other way in is its actions.ts: browser code may import server actions, and
+    // only those. Inside a module, files import each other by relative path.
     files: ['src/app/**/*.{ts,tsx}', 'src/ui/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
@@ -86,8 +87,9 @@ export default defineConfig(
           patterns: [
             { group: ['@/db/client'], message: 'Import the database from @/db, not its client.' },
             {
-              group: ['@/modules/*/*'],
-              message: 'Import a module through its index: @/modules/<name>.',
+              group: ['@/modules/*/*', '!@/modules/*/actions'],
+              message:
+                'Import a module through its index (@/modules/<name>) or its server actions (@/modules/<name>/actions).',
             },
           ],
         },

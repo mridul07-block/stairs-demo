@@ -137,8 +137,8 @@ Each step ends with tests passing and a check in Chrome at phone and desktop wid
 
 | Step | What | Done when |
 |---|---|---|
-| 0 | Project set up on this PC: Next.js, local Supabase, lint, tests, health check | `pnpm dev` runs, `/api/health` reports the database, tests pass |
-| 1 | Shell and look from the chosen design, sign-in, six roles, menus, View as | Each role sees only its menu on phone and desktop; ₹ shows correctly; no sideways scroll at 7 widths |
+| 0 ✔ | Project set up on this PC: Next.js, local Supabase, lint, tests, health check | `pnpm dev` runs, `/api/health` reports the database, tests pass |
+| 1 ✔ | Shell and look from the chosen design, sign-in, six roles, menus, View as | Each role sees only its menu on phone and desktop; ₹ shows correctly; no sideways scroll at 7 widths |
 | 2 | Branches, team, services, prices, rosters as read-only lists; sample data generator | `pnpm demo:reset` fills an empty database; Koramangala comes out near 89% full and Whitefield near 58% from the data itself |
 | 3 | Calendar, Today, booking, moving, cancelling, live updates | Two bookings for one slot at the same moment: exactly one wins. A booking in one browser appears in another without refreshing |
 | 4 | Package builder, selling, wallet, payments, fees, rule settings | Fit2Run 3 months totals ₹45,000 and creates 5 balances; every row of the credit table has a passing test; the last credit cannot be taken twice |
@@ -147,6 +147,8 @@ Each step ends with tests passing and a check in Chrome at phone and desktop wid
 | 7 | Leads, marketing, team and capacity | Every figure on screen equals a direct count from the database |
 | 7b | Edit screens for branches, services, prices, staff, rosters, leave | Changes show up in the calendar |
 | 8 | Owner's home, evening summary, security review, go online, rehearsal | The 7 scenes run twice without a fault, with a backup video recorded |
+
+Steps marked ✔ are built and checked. Progress is listed in section 12.
 
 Notes for the steps:
 
@@ -188,3 +190,24 @@ If time runs short, cut in this order: share card, My plan, edit screens, ads ta
 ## 11. History
 
 - 18 December 2026: hosting moved between AWS Amplify and Vercel several times during planning. A hosting test on Amplify passed (see product spec, section 12). An Amplify-based version of this plan is in git history (commit `6099c08`). A partial engineering review of it was stopped when the host changed. Three of its points apply to any host and are kept above: one booking path with a credit lock, a guarded demo reset, and visible failed sends.
+
+## 12. Progress
+
+**Step 0, done 18 December 2026.** The app runs on this PC at `http://127.0.0.1:3100` with its own local Supabase database (ports 553xx, so it runs beside other projects). `pnpm verify` runs formatting, lint, type check and tests. `/api/health` reports the database.
+
+- Next.js is pinned at 16.4.6, not the newest 16.5.3: our install guard refuses any package published less than a day ago, and 16.4.6 is the version already proven in Clinic Mx.
+
+**Step 1, done 18 December 2026.** Sign-in, six roles, menus, "View as", branch picker, "Bigger text", phone tabs.
+
+- Checked in Chrome: each role sees only its menu; a role opening a screen it may not see goes to its own first screen; no sideways scroll at 320, 360, 390, 414, 768, 1024 and 1280 px in both text sizes.
+- Tables so far: `branch`, `staff`, `staff_branch`. Row-level security is on with no policies, and Supabase's API roles (including the service key) have no rights on any table: the public data address answers "permission denied".
+- `pnpm demo:users --target local` creates the five branches and six invented logins, one per role. Passwords go to `.secrets/demo-logins.md`, which git ignores.
+- Every screen other than sign-in says "Not built yet" and names the step that builds it.
+
+**To do when going online (step 8), from the database review:**
+
+- Turn off the Data API in the hosted Supabase project (Settings, API). We never use it.
+- Never run `drizzle-kit push` or `pull` against the database. Migrations only.
+- Extensions go in the `extensions` schema (`btree_gist` at step 3). Exclusion rules and triggers are hand-written SQL in the migration; Drizzle does not track them.
+- Every new table with `updated_at` adds the `set_updated_at` trigger in its migration.
+

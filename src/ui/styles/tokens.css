@@ -1,0 +1,42 @@
+/* Colours, sizes and the font. Everything else reads these. */
+:root {
+  --font: var(--font-wix), system-ui, sans-serif;
+  --bg: #edf0f2;
+  --surface: #fff;
+  --top: #fff;
+  --ink: #171d24;
+  --muted: #4f5a66;
+  --line: #dfe4e8;
+  --control: #98a3af;
+  --hover: #f1f4f6;
+  --soft: #e3e8ec;
+  --on: #f1f4f6;
+  --nav: #fff;
+  --nav-ink: #2b343e;
+  --nav-line: #dfe4e8;
+  --nav-hover: #f1f4f6;
+  --nav-on: #f1f4f6;
+  --nav-on-ink: #171d24;
+  --action: #d92d22;
+  --action-hover: #b8241a;
+  --link: #a81e15;
+  --focus: #1b66cc;
+  --data: #33475b;
+  --data-soft: #b4bfca;
+  --data-high: #b86e00;
+  --track: #e3e8ec;
+  --advice: transparent;
+  --lane: #e1e6ea;
+  --phy: #d3e3fb;
+  --phy-ink: #163f86;
+  --str: #e4daf8;
+  --str-ink: #472b88;
+  --mas: #fadfaf;
+  --mas-ink: #633d00;
+  --r: 5px;
+  --R: 6px;
+  --panel-line: 0;
+  --float: 0 10px 36px rgb(20 30 40 / 22%);
+  --side: 14rem;
+  --gap: 1rem;
+}

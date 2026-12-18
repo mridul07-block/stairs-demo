@@ -1,0 +1,45 @@
+/* The chosen look on top of the base: 18 px text, 21 px with "Bigger text". */
+html {
+  font-size: 18px;
+}
+html.bigger {
+  font-size: 21px;
+}
+h1 {
+  font-size: 1.9rem;
+}
+h2 {
+  font-size: 1.2rem;
+}
+
+/* The logo sits in a black band the width of the menu, as on their own signs. */
+.sidebar {
+  padding: 0 0 1rem;
+}
+.logo {
+  border-radius: 0;
+  align-self: stretch;
+  height: 4.25rem;
+  align-content: center;
+  padding: 0 1.1rem;
+}
+.sidebar nav a {
+  border-radius: 0;
+  padding: 0 1.1rem;
+  min-height: 3rem;
+  position: relative;
+}
+.sidebar nav [aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0.55rem auto 0.55rem 0;
+  width: 5px;
+  background: var(--action);
+}
+.sample {
+  padding: 0 1.1rem;
+}
+.topbar {
+  min-height: 4.25rem;
+  padding-block: 0.6rem;
+}

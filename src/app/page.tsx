@@ -1,9 +1,8 @@
-/** Placeholder until build step 1 adds sign-in and the staff screens. */
-export default function HomePage() {
-  return (
-    <main>
-      <h1>STAIRS</h1>
-      <p>Demo with sample data. The project is set up; screens come next.</p>
-    </main>
-  );
+import { redirect } from 'next/navigation';
+import { homePath, requireUser } from '@/modules/access';
+
+/** The front door: each role goes to its own first screen. */
+export default async function FrontDoor() {
+  const user = await requireUser();
+  redirect(homePath(user.role));
 }

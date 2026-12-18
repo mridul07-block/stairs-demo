@@ -1,0 +1,52 @@
+/* Leads and ads */
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(12.5rem, 1fr));
+  gap: 0.9rem;
+  overflow-x: auto;
+  align-items: start;
+  padding-bottom: 0.5rem;
+}
+.board section {
+  background: var(--lane);
+  border-radius: var(--R);
+  padding: 0.9rem 0.7rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.board h2 {
+  padding: 0 0.3rem;
+}
+.lead {
+  background: var(--surface);
+  border-radius: var(--r);
+  border: var(--panel-line);
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.lead:hover {
+  background: var(--hover);
+}
+.lead-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.lead-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.ads li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.ads li:first-child {
+  border: 0;
+}

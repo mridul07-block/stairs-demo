@@ -1,0 +1,144 @@
+/* Status is a dot and a word, not a coloured pill. */
+.tag,
+.appt .tag,
+.t-booked,
+.t-done {
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.4;
+  border-radius: 0;
+}
+.tag::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--dot, #98a3af);
+  flex: none;
+}
+.t-now,
+.t-here,
+.c-ok {
+  --dot: #1d8a6b;
+}
+.t-late,
+.c-ending {
+  --dot: #d08a1d;
+}
+.t-fresh,
+.c-new {
+  --dot: #2a6fdb;
+}
+.c-quiet {
+  --dot: #c43d33;
+}
+.appt .tag {
+  font-size: 0.84rem;
+}
+.appt .t-late {
+  background: none;
+}
+.face {
+  font-size: 0.8rem;
+}
+
+.row {
+  display: grid;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+  align-items: stretch;
+}
+.row.first {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.row.money {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.row.even {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.panel {
+  padding: 1.2rem 1.3rem;
+}
+main > section.panel,
+main > .panel {
+  margin-bottom: var(--gap);
+}
+.panel-head {
+  align-items: start;
+  margin-bottom: 0.9rem;
+}
+.panel-head p {
+  font-size: 0.95rem;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+}
+.as-table {
+  align-self: start;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--control);
+  min-height: 2.6rem;
+}
+.as-table:hover {
+  color: var(--ink);
+}
+.risks li {
+  grid-template-columns: minmax(0, 1fr) auto 9.2rem;
+}
+.risks strong {
+  font-size: 1.02rem;
+}
+.say {
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+  margin-top: 0.9rem;
+  color: var(--ink);
+}
+.advice {
+  border: 1px solid var(--control);
+}
+.sum {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 46ch;
+  margin-bottom: 1.3rem;
+}
+.switch {
+  display: flex;
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.switch button {
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  white-space: nowrap;
+}
+.switch button + button {
+  border-left: 1px solid var(--control);
+}
+.switch button:hover {
+  background: var(--hover);
+}
+.switch [aria-pressed='true'],
+.switch [aria-pressed='true']:hover {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+}
+.switch button:focus-visible {
+  outline-offset: -3px;
+}

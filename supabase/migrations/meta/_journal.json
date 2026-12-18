@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797551893763,
+      "tag": "20261217235813_server_only_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797551895943,
+      "tag": "20261217235815_places_and_people",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797551898086,
+      "tag": "20261217235818_updated_at",
+      "breakpoints": true
+    }
+  ]
+}

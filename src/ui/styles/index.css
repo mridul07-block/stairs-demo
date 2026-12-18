@@ -1,0 +1,20 @@
+/*
+ * The look, taken from the chosen design (docs/design/chosen). Order matters: every base file
+ * comes before every theme file, as in the design, so the theme's rules win where both speak.
+ */
+@import './tokens.css';
+@import './base/reset.css';
+@import './base/shell.css';
+@import './base/parts.css';
+@import './base/screens.css';
+@import './base/tables.css';
+@import './base/calendar.css';
+@import './base/leads.css';
+@import './base/overlays.css';
+@import './base/responsive.css';
+@import './theme/shell.css';
+@import './theme/parts.css';
+@import './theme/charts.css';
+@import './theme/overlays.css';
+@import './theme/responsive.css';
+@import './app.css';
