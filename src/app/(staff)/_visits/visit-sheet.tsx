@@ -3,8 +3,8 @@ import { appDb } from '@/db';
 import { clockOf, istDay, longDay } from '@/lib/ist';
 import { rupees } from '@/lib/money';
 import { hrefWith, type SearchParams } from '@/lib/params';
-import { can, type CurrentUser } from '@/modules/access';
-import { intakeStatus } from '@/modules/care';
+import { AccessDeniedError, can, type CurrentUser } from '@/modules/access';
+import { assertCares, intakeStatus } from '@/modules/care';
 import { walletOf } from '@/modules/packages';
 import { cancelVisitAction, stepVisitAction } from '@/modules/scheduling/actions';
 import { nextStep, SHOWN, visitDetail } from '@/modules/scheduling';
@@ -53,6 +53,12 @@ export async function VisitSheet({
   const formIn = wantsForm
     ? ((await intakeStatus(appDb(), user, [visit.clientId])).get(visit.clientId) ?? false)
     : false;
+  // A physio or coach may open the calendar for a colleague's visit, but not that client's page.
+  const pageHref = can(user.role, 'clients.view')
+    ? `/clients/${visit.clientId}`
+    : can(user.role, 'my_clients.view') && (await caresFor(user, visit.clientId))
+      ? `/my-clients/${visit.clientId}`
+      : null;
 
   return (
     <Sheet title={visit.clientName} closeHref={closeHref}>
@@ -173,20 +179,24 @@ export async function VisitSheet({
 
       <h3>Sessions</h3>
       <Wallet packages={wallet} />
-      {can(user.role, 'clients.view') || can(user.role, 'my_clients.view') ? (
+      {pageHref ? (
         <p className="note">
-          <Link
-            className="link"
-            href={
-              can(user.role, 'clients.view')
-                ? `/clients/${visit.clientId}`
-                : `/my-clients/${visit.clientId}`
-            }
-          >
+          <Link className="link" href={pageHref}>
             Open {visit.clientName}&apos;s page
           </Link>
         </p>
       ) : null}
     </Sheet>
   );
+}
+
+/** Whether this physio or coach looks after this client, so the client's page would open. */
+async function caresFor(user: CurrentUser, clientId: string): Promise<boolean> {
+  try {
+    await assertCares(appDb(), user, clientId);
+    return true;
+  } catch (error) {
+    if (error instanceof AccessDeniedError) return false;
+    throw error;
+  }
 }
