@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  doublePrecision,
   index,
   integer,
   pgEnum,
@@ -49,6 +50,9 @@ export const branch = pgTable(
     name: text('name').notNull(),
     /** One line, as on their website. */
     address: text('address'),
+    /** For the map pin in the WhatsApp confirmation; both or neither. */
+    latitude: doublePrecision('latitude'),
+    longitude: doublePrecision('longitude'),
     sortOrder: integer('sort_order').notNull().default(0),
     active: boolean('active').notNull().default(true),
     ...timestamps,
@@ -72,6 +76,8 @@ export const staff = pgTable(
     role: staffRole('role').notNull(),
     /** What clients see under the name, for example "Physiotherapist". */
     title: text('title').notNull(),
+    /** The senior consultant: a late cancellation with them costs the higher fee (a setting). */
+    senior: boolean('senior').notNull().default(false),
     active: boolean('active').notNull().default(true),
     ...timestamps,
   },

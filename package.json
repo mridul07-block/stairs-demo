@@ -23,7 +23,8 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
     "db:generate": "drizzle-kit generate",
-    "demo:users": "node --env-file=.env.local --conditions=react-server --import tsx scripts/demo-users.ts"
+    "demo:users": "node --env-file=.env.local --conditions=react-server --import tsx scripts/demo-users.ts",
+    "demo:reset": "node --env-file=.env.local --conditions=react-server --import tsx scripts/demo-reset.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

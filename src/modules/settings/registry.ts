@@ -1,0 +1,135 @@
+import { z } from 'zod';
+
+/**
+ * Every business rule STAIRS can change, with the value used until they change it. Code never
+ * holds one of these as a constant: it asks for the setting.
+ */
+const wholeNumber = (min: number, max: number) => z.number().int().min(min).max(max);
+
+export const SETTINGS = {
+  'cancel.notice_hours': {
+    group: 'Cancelling',
+    label: 'Notice needed to cancel without a fee',
+    unit: 'hours',
+    schema: wholeNumber(0, 168),
+    default: 24,
+  },
+  'cancel.late_releases_credit': {
+    group: 'Cancelling',
+    label: 'A late cancellation gives the session back',
+    unit: 'yes or no',
+    schema: z.boolean(),
+    default: true,
+  },
+  'fee.late_cancel_paise': {
+    group: 'Cancelling',
+    label: 'Late cancellation fee',
+    unit: 'rupees',
+    schema: wholeNumber(0, 10_000_000),
+    default: 60_000,
+  },
+  'fee.late_cancel_senior_paise': {
+    group: 'Cancelling',
+    label: 'Late cancellation fee with the senior consultant',
+    unit: 'rupees',
+    schema: wholeNumber(0, 10_000_000),
+    default: 120_000,
+  },
+  'no_show.uses_credit': {
+    group: 'No-shows',
+    label: 'A no-show uses the session',
+    unit: 'yes or no',
+    schema: z.boolean(),
+    default: true,
+  },
+  'fee.no_show_paise': {
+    group: 'No-shows',
+    label: 'No-show fee (0 for none)',
+    unit: 'rupees',
+    schema: wholeNumber(0, 10_000_000),
+    default: 0,
+  },
+  'booking.grid_minutes': {
+    group: 'Booking',
+    label: 'Visits start every',
+    unit: 'minutes',
+    schema: z.union([z.literal(15), z.literal(30), z.literal(60)]),
+    default: 30,
+  },
+  'booking.days_ahead': {
+    group: 'Booking',
+    label: 'How far ahead clients can book on WhatsApp',
+    unit: 'days',
+    schema: wholeNumber(1, 60),
+    default: 14,
+  },
+  'booking.hold_minutes': {
+    group: 'Booking',
+    label: 'How long a time is kept while someone finishes booking on WhatsApp',
+    unit: 'minutes',
+    schema: wholeNumber(2, 30),
+    default: 10,
+  },
+  'capacity.target_fullness_pct': {
+    group: 'Team',
+    label: 'How full a branch should be',
+    unit: 'percent',
+    schema: wholeNumber(40, 100),
+    default: 80,
+  },
+  'packages.ending_soon_days': {
+    group: 'Packages',
+    label: 'A package "ends soon" when it has this many days left',
+    unit: 'days',
+    schema: wholeNumber(1, 60),
+    default: 14,
+  },
+  'clients.quiet_days': {
+    group: 'Packages',
+    label: 'A client has "gone quiet" after this many days without a visit',
+    unit: 'days',
+    schema: wholeNumber(7, 120),
+    default: 21,
+  },
+  'messages.reminder_hours': {
+    group: 'Messages',
+    label: 'Send the reminder this long before a visit',
+    unit: 'hours',
+    schema: wholeNumber(1, 72),
+    default: 24,
+  },
+  'messages.low_sessions': {
+    group: 'Messages',
+    label: 'Tell the client when this many sessions are left',
+    unit: 'sessions',
+    schema: wholeNumber(1, 10),
+    default: 2,
+  },
+  'messages.summary_hour': {
+    group: 'Messages',
+    label: "Send the owner's evening summary at",
+    unit: 'hour of the day (24 hour clock)',
+    schema: wholeNumber(0, 23),
+    default: 20,
+  },
+} as const satisfies Record<
+  string,
+  { group: string; label: string; unit: string; schema: z.ZodType; default: unknown }
+>;
+
+export type SettingKey = keyof typeof SETTINGS;
+export type SettingValue<K extends SettingKey> = z.infer<(typeof SETTINGS)[K]['schema']>;
+export type Settings = { [K in SettingKey]: SettingValue<K> };
+
+export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];
+
+/** The values in force: each default, replaced by a stored value when that value is valid. */
+export function resolveSettings(stored: Record<string, unknown>): Settings {
+  const out: Record<string, unknown> = {};
+  for (const key of SETTING_KEYS) {
+    const definition = SETTINGS[key];
+    const parsed = key in stored ? definition.schema.safeParse(stored[key]) : null;
+    out[key] = parsed?.success ? parsed.data : definition.default;
+  }
+  return out as Settings;
+}

@@ -4,3 +4,11 @@
  * without the app's path aliases.
  */
 export * from './org';
+export * from './catalogue';
+export * from './clients';
+export * from './scheduling';
+export * from './bookings';
+export * from './growth';
+export * from './care';
+export * from './messaging';
+export * from './system';

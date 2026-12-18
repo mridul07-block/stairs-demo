@@ -506,3 +506,92 @@
 .strip-line .mas {
   --c: var(--mas);
 }
+
+/*
+ * Added with the React charts (src/ui/charts). The design drew one set of sample numbers, so a few
+ * sizes were written into the rules above. These read them from the chart instead, and fall back
+ * to the design's own values.
+ */
+
+/* A legend row that leads somewhere is a link; it looks the same as the button. */
+.ring-key a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--r);
+}
+.ring-key a:hover {
+  background: var(--hover);
+}
+.row.money .ring-key a {
+  padding: 0;
+  gap: 0.45rem;
+}
+@media (max-width: 820px) {
+  .ring-key a {
+    padding: 0;
+    gap: 0.45rem;
+  }
+}
+
+/* The mark on the branch bars stands where the chart says (--mark). */
+.full .track::after,
+.aim em {
+  left: var(--mark, 80%);
+}
+
+/* The funnel has as many columns of numbers as it has stages (--n). */
+.funnel-chart ul {
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+}
+
+/* The day: its length in hours (--hours), where now is (--now), how long a visit lasts (--span). */
+.strip-hours div {
+  grid-template-columns: repeat(var(--hours, 9), 1fr);
+}
+.strip-line {
+  background: repeating-linear-gradient(
+    to right,
+    var(--line) 0 1px,
+    #f7f9fa 1px calc(100% / var(--hours, 9))
+  );
+}
+.strip-line::after {
+  left: var(--now, 15%);
+}
+.strip.no-now .strip-line::after {
+  display: none;
+}
+.strip-line button,
+.strip-line a {
+  width: calc(100% * var(--span, 1) / var(--hours, 9) - 4px);
+}
+/* A visit that leads somewhere is a link; it looks the same as the button. */
+.strip-line a {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  bottom: 3px;
+  margin-left: 2px;
+  border-radius: 3px;
+  background: var(--c);
+  padding: 0 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: calc(2.75rem - 6px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strip-line a:hover {
+  filter: brightness(0.94);
+}
+/* Running had no soft colour of its own in the design. */
+.strip-line .run,
+.key .run {
+  --c: #cdeee2;
+}
