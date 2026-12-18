@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Wix_Madefor_Text } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ensureDayPlayer } from '@/modules/jobs';
 import '@/ui/styles/index.css';
 
-/** Their website's font has no rupee sign; this one does. */
-const font = Wix_Madefor_Text({ subsets: ['latin'], variable: '--font-wix', display: 'swap' });
+/**
+ * Geist: made for dense product screens, with the rupee sign and same-width digits for money
+ * columns. The rupee sign is in the latin-ext part of the font, so both parts are loaded.
+ */
+const font = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: 'STAIRS', template: '%s · STAIRS' },

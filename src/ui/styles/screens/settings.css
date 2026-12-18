@@ -59,7 +59,7 @@
   align-items: center;
   gap: 0.1rem 0.75rem;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 .set-list .btn {
   grid-area: act;
@@ -109,7 +109,7 @@
   font-weight: 400;
   width: 100%;
   min-height: 4.5rem;
-  border: 1px solid var(--control);
+  border: 1px solid var(--control-line);
   border-radius: var(--r);
   background: var(--surface);
   padding: 0.55rem 0.75rem;
@@ -117,7 +117,7 @@
 }
 .set-legend {
   padding: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 .set-form .choices .set-legend {
   margin-bottom: 0.4rem;
@@ -152,7 +152,7 @@
   margin-top: 0.4rem;
 }
 .set-checks .check {
-  min-height: 2.5rem;
+  min-height: var(--control);
   font-weight: 400;
 }
 .set-pair {
@@ -170,7 +170,7 @@
 .set-pair label span,
 .week-times label span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   line-height: 1.25;
 }
 .set-pair input,

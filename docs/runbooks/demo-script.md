@@ -14,7 +14,7 @@ button or label to look for, not the person.
    logins are in `.secrets/demo-logins.md`.
 3. Leave the app running for a few minutes before you start. It plays the front desk's part by
    itself, so the day on screen keeps moving.
-4. Top bar: pick **Koramangala**. Press **Bigger text** if the room is large.
+4. Top bar: pick **Koramangala**. If the room is large, zoom the browser (Ctrl +).
 5. Open two browser tabs: **Calendar** in one, **Leads → WhatsApp test phone** in the other.
 6. Close other heavy programs on this PC. In rehearsal, a test run from another project made every
    screen take five seconds; without it they open in about half a second.

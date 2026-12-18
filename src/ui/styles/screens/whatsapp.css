@@ -12,7 +12,7 @@
   min-width: 0;
 }
 .wp-side h3 {
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   color: var(--muted);
   margin: 0.9rem 0 0.4rem;
 }
@@ -50,7 +50,7 @@
 .wp-picks small,
 .wp-list small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
 }
 .wp-links {
   list-style: none;
@@ -69,7 +69,7 @@
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   height: min(44rem, calc(100dvh - 11rem));
   min-height: 28rem;
-  border: 1px solid var(--control);
+  border: 1px solid var(--control-line);
   border-radius: 1.4rem;
   overflow: hidden;
   background: #efeae2;
@@ -88,7 +88,7 @@
 }
 .wp-top small {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--t-xs);
 }
 .wp-chat {
   list-style: none;
@@ -103,7 +103,7 @@
 .wp-typing {
   align-self: center;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   background: var(--surface);
   border-radius: 0.6rem;
   padding: 0.3rem 0.7rem;
@@ -127,7 +127,7 @@
   border-radius: 0.7rem;
   background: #fff;
   color: #111b21;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -139,12 +139,12 @@
 .wp-bubble time {
   display: block;
   text-align: right;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   color: #54656f;
 }
 .wp-caption {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
   font-weight: 600;
   color: #54656f;
 }
@@ -165,7 +165,7 @@
   color: #027eb5;
   font: inherit;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   cursor: pointer;
   box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
 }
@@ -191,7 +191,7 @@
   width: 100%;
   margin-bottom: 0.25rem;
   border: 0;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
 }
 .wp-place {
@@ -203,7 +203,7 @@
   background: #fff;
   color: #111b21;
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
 }
 .wp-place span {
@@ -256,7 +256,7 @@
   border-bottom: 1px solid var(--line);
 }
 .wf-top h2 {
-  font-size: 1.05rem;
+  font-size: var(--t-md);
   margin: 0;
 }
 .wf .icon-btn {
@@ -300,7 +300,7 @@
 .wf-choices legend,
 .wf-times legend {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   padding: 0;
   margin-bottom: 0.35rem;
 }
@@ -334,7 +334,7 @@
 }
 .wf-choice small {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
 }
 .wf-times {
   grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
@@ -349,7 +349,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   text-align: center;
   cursor: pointer;
 }
@@ -367,7 +367,7 @@
 }
 .wf-rule {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 .wf-late {
   display: flex;
@@ -404,7 +404,7 @@
   width: 100%;
   min-height: 5rem;
   padding: 0.6rem 0.7rem;
-  border: 1px solid var(--control);
+  border: 1px solid var(--control-line);
   border-radius: 0.5rem;
   background: var(--surface);
   color: var(--ink);

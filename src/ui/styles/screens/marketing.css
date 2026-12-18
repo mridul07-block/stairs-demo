@@ -18,7 +18,7 @@
 }
 .mk-each span {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 
 /* The figures under the bars, and the sources. */
@@ -60,12 +60,12 @@
 .mk-todo summary {
   cursor: pointer;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   padding: 0.55rem 0 0.2rem;
   width: fit-content;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--control);
+  text-decoration-color: var(--control-line);
 }
 .mk-todo summary:hover {
   color: var(--ink);
@@ -145,7 +145,7 @@
     display: block;
     color: var(--muted);
     font-weight: 400;
-    font-size: 0.9375rem;
+    font-size: var(--t-md);
     line-height: 1.3;
   }
 }

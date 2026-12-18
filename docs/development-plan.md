@@ -285,6 +285,12 @@ Known and left for a real clinic, not the demo:
 
 **Gemini key, 18 December 2026.** Set on the site and on this PC. Two sample sentences sent to the real service came back as `book` and `prices` in about a second, in the shape the code expects.
 
+**Look and WhatsApp, revised 18 December 2026 (owner's requests).**
+
+- The design was too big. After research (Atlassian, Carbon, Fluent, Primer, Polaris; fonts checked for the ₹ sign and same-width digits) the app uses Geist, a 14 px body and one type scale, 32 px controls, calm greys and near-black buttons. "Bigger text" is gone. Sizes live in `src/ui/styles/tokens.css`.
+- WhatsApp for someone new: no questions first. One welcome (naming the ad they came from), then the booking form, opening on that ad's service. Name and time are required in the form. Every message was rewritten in a warmer, professional voice with a few marker emoji; the five timed messages were sent to Meta again as `_v2` for approval.
+- Tested for real from WhatsApp Web, and the whole chat on the test phone.
+
 **Not done, because each needs you.**
 
 - **Real WhatsApp.** The Meta app `STAIRS demo` under Branmart is filled in up to the last button; Meta then asks for your Facebook password. After that come the phones to register and their codes, and the owner's number. `docs/runbooks/whatsapp.md` starts from exactly there. The site already has its check word and the draft-forms setting.

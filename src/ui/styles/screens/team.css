@@ -27,7 +27,7 @@
 }
 .team-room b {
   text-align: right;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* The two sliders. */
@@ -52,11 +52,11 @@
   color: var(--muted);
 }
 .dial-name output {
-  font-weight: 650;
+  font-weight: 600;
 }
 .dial input[type='range'] {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--control);
   margin: 0;
   accent-color: var(--ink);
   cursor: pointer;
@@ -66,7 +66,7 @@
   justify-content: space-between;
   gap: 1rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 
 /* The suggestion and the sums behind it. */
@@ -76,7 +76,7 @@
 .working summary {
   cursor: pointer;
   color: var(--link);
-  font-weight: 650;
+  font-weight: 600;
   padding: 0.6rem 0;
 }
 .working summary:hover {
@@ -141,6 +141,6 @@
     content: attr(data-label);
     display: block;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
 }

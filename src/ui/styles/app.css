@@ -26,11 +26,11 @@
   gap: 1.1rem;
 }
 .signin-body h1 {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
 }
 .field-error {
-  color: var(--link);
-  font-weight: 650;
+  color: var(--danger);
+  font-weight: 600;
   display: flex;
   gap: 0.45rem;
   align-items: start;
@@ -42,7 +42,7 @@
 /* The logo as words, shown when their picture cannot load. */
 .logo img {
   color: #fff;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.14em;
 }
 
@@ -50,21 +50,19 @@
 .topbar .spacer {
   flex: 1;
 }
-.topbar .textsize {
-  margin-left: 0;
-}
+
 .branch-name {
-  font-weight: 650;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.75rem;
+  min-height: var(--control);
 }
 .person {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 2.75rem;
+  min-height: var(--control);
   padding: 0 0.6rem 0 0.3rem;
   border-radius: var(--r);
   line-height: 1.25;
@@ -74,7 +72,7 @@
   background: var(--hover);
 }
 .person .who > span {
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
 }
 .menu-pos {
   z-index: 50;
@@ -91,14 +89,14 @@
 .menu-label {
   padding: 0.5rem 0.7rem 0.25rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 .menu-item {
   display: flex;
   align-items: center;
   gap: 0.7rem;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--control);
   padding: 0.3rem 0.7rem;
   border-radius: var(--r);
   cursor: pointer;
@@ -109,10 +107,10 @@
   background: var(--hover);
 }
 .menu-item[aria-checked='true'] {
-  font-weight: 650;
+  font-weight: 600;
 }
 .menu-item .who > span {
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 .menu-line {
   height: 1px;
@@ -136,12 +134,12 @@
   min-width: 12rem;
 }
 .viewing button {
-  min-height: 2.5rem;
+  min-height: var(--control);
   padding: 0 0.9rem;
   border-radius: var(--r);
   background: #fff;
   color: #111;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 .viewing button:hover {
@@ -158,7 +156,7 @@
 .sample-foot {
   display: none;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   padding: 0 0.9rem 1rem;
 }
 
@@ -186,9 +184,7 @@
   .topbar .spacer {
     display: none;
   }
-  .topbar .textsize {
-    margin-left: auto;
-  }
+
   /* Five words must fit across the narrowest phone, also with "Bigger text" on. */
   .tabs :is(a, button) {
     font-size: clamp(11px, 3.4vw, 15px);
@@ -200,12 +196,12 @@
 
 /* Chips that are links (a filter kept in the address), as well as buttons. */
 .chips a {
-  min-height: 2.75rem;
+  min-height: var(--control);
   padding: 0 1rem;
   border-radius: 99px;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--control);
-  font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--control-line);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -269,7 +265,7 @@
   gap: 0.15rem;
 }
 .day-pick input {
-  min-height: 2.75rem;
+  min-height: var(--control);
   width: auto;
 }
 
@@ -314,7 +310,7 @@
 }
 .label {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 .find,
 .new-client {
@@ -332,7 +328,7 @@
   width: 100%;
   text-align: left;
   padding: 0.55rem 0.8rem;
-  min-height: 2.75rem;
+  min-height: var(--control);
   line-height: 1.3;
 }
 .hits li + li {
@@ -344,7 +340,7 @@
 }
 .hits span {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 .hits strong {
   display: flex;
@@ -357,7 +353,7 @@
   border-top: 1px solid var(--line);
 }
 .wallet-name {
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 0.4rem;
 }
 .wallet .bar {

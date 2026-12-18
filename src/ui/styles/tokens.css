@@ -1,42 +1,64 @@
-/* Colours, sizes and the font. Everything else reads these. */
+/*
+ * Colours, sizes and the font. Everything else reads these.
+ * Type follows the sizes most product design systems share (Atlassian, Carbon, Fluent, Primer,
+ * Polaris): 14 px body, 12 and 13 for small text, 16 / 20 / 24 for headings, 28 for key figures.
+ * The page's 1rem is 14 px on a computer and 15 px on a phone (see reset.css), so every rem in
+ * the styles follows. Control heights are in px: a finger does not grow with the text.
+ */
 :root {
-  --font: var(--font-wix), system-ui, sans-serif;
-  --bg: #edf0f2;
+  --font: var(--font-geist), system-ui, sans-serif;
+  --t-xs: calc(12rem / 14);
+  --t-sm: calc(13rem / 14);
+  --t-md: 1rem;
+  --t-lg: calc(16rem / 14);
+  --t-xl: calc(20rem / 14);
+  --t-2xl: calc(24rem / 14);
+  --t-kpi: calc(28rem / 14);
+  --control: 32px;
+  --control-lg: 40px;
+  --row: 40px;
+  --bg: #f6f6f7;
   --surface: #fff;
   --top: #fff;
-  --ink: #171d24;
-  --muted: #4f5a66;
-  --line: #dfe4e8;
-  --control: #98a3af;
-  --hover: #f1f4f6;
-  --soft: #e3e8ec;
-  --on: #f1f4f6;
+  --ink: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --control-line: #8a8a93;
+  --hover: #f4f4f5;
+  --soft: #ececee;
+  --on: #f4f4f5;
   --nav: #fff;
-  --nav-ink: #2b343e;
-  --nav-line: #dfe4e8;
-  --nav-hover: #f1f4f6;
-  --nav-on: #f1f4f6;
-  --nav-on-ink: #171d24;
-  --action: #d92d22;
-  --action-hover: #b8241a;
-  --link: #a81e15;
-  --focus: #1b66cc;
+  --nav-ink: #3f3f46;
+  --nav-line: #e4e4e7;
+  --nav-hover: #f4f4f5;
+  --nav-on: #f4f4f5;
+  --nav-on-ink: #18181b;
+  --action: #18181b;
+  --action-ink: #fff;
+  --brand: #d92d22;
+  --action-hover: #3f3f46;
+  --link: #18181b;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --focus: #18181b;
   --data: #33475b;
   --data-soft: #b4bfca;
   --data-high: #b86e00;
-  --track: #e3e8ec;
+  --track: #ececee;
   --advice: transparent;
-  --lane: #e1e6ea;
+  --lane: #e4e4e7;
   --phy: #d3e3fb;
   --phy-ink: #163f86;
   --str: #e4daf8;
   --str-ink: #472b88;
   --mas: #fadfaf;
   --mas-ink: #633d00;
-  --r: 5px;
-  --R: 6px;
+  --r: 6px;
+  --R: 8px;
   --panel-line: 0;
-  --float: 0 10px 36px rgb(20 30 40 / 22%);
-  --side: 14rem;
+  --float: 0 8px 28px rgb(24 24 27 / 12%), 0 0 0 1px rgb(24 24 27 / 6%);
+  --side: 240px;
+  --top-h: 48px;
   --gap: 1rem;
 }

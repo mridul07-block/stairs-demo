@@ -13,7 +13,7 @@
 }
 .tip-float span {
   color: #c9d1d9;
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 .with-detail {
   grid-template-columns: minmax(0, 1fr) 20.5rem;

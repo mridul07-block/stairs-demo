@@ -5,8 +5,7 @@
   .two.team {
     grid-template-columns: minmax(0, 1fr);
   }
-  .detail,
-  .textsize span {
+  .detail {
     display: none;
   }
 }
@@ -45,10 +44,7 @@
   .branch select {
     width: 100%;
   }
-  .textsize {
-    margin: 0;
-    padding: 0 0.5rem;
-  }
+
   .with-detail :is(th, td):nth-child(n + 2):nth-child(-n + 4) {
     display: none;
   }
@@ -59,7 +55,7 @@
     padding: 1.1rem 0.9rem 1.5rem;
   }
   h1 {
-    font-size: 1.5rem;
+    font-size: var(--t-xl);
   }
   .tabs {
     position: fixed;
@@ -75,7 +71,7 @@
     display: grid;
     justify-items: center;
     gap: 0.1rem;
-    font-size: 0.875rem;
+    font-size: var(--t-sm);
     font-weight: 600;
     min-height: 3.25rem;
     align-content: center;
@@ -83,7 +79,7 @@
     border-radius: var(--r);
   }
   .tabs [aria-current] {
-    color: var(--link);
+    color: var(--brand);
     background: var(--on);
   }
   .cal,
@@ -136,7 +132,7 @@
     padding: 0.8rem 1rem;
   }
   .numbers b {
-    font-size: 1.35rem;
+    font-size: var(--t-xl);
   }
   .risks li {
     grid-template-columns: minmax(0, 1fr) auto;

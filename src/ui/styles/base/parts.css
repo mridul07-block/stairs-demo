@@ -16,12 +16,12 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--control);
   padding: 0 1.1rem;
   border-radius: var(--r);
   background: var(--action);
   color: #fff;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 .btn:hover {
@@ -30,6 +30,19 @@ main {
 .btn:active {
   transform: translateY(1px);
 }
+/* Every press and hover eases in, so the page feels steady rather than flickering. */
+.btn,
+.link,
+.chip,
+.sidebar nav a,
+.tabs a {
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease,
+    text-decoration-color 150ms ease,
+    transform 80ms ease;
+}
 .btn:disabled {
   opacity: 0.5;
 }
@@ -37,27 +50,30 @@ main {
 .btn.small {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--control);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .btn.quiet:hover,
 .btn.small:hover {
   background: var(--hover);
 }
 .btn.small {
-  min-height: 2.5rem;
-  padding: 0 0.9rem;
+  min-height: calc(var(--control) - 4px);
+  padding: 0 0.75rem;
+  font-size: var(--t-sm);
 }
 .btn.wide {
   width: 100%;
 }
 .link {
   color: var(--link);
-  font-weight: 650;
+  font-weight: 500;
   min-height: 2rem;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 .link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 .panel {
   background: var(--surface);
@@ -95,15 +111,15 @@ main {
   border-radius: var(--face-r, 50%);
   display: inline-grid;
   place-items: center;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: var(--t-sm);
+  font-weight: 600;
   background: var(--soft);
   flex: none;
 }
 .face.big {
   width: 3.5rem;
   height: 3.5rem;
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
 }
 .face.phy,
 .svc.phy {
@@ -122,8 +138,8 @@ main {
 }
 .tag {
   display: inline-block;
-  font-size: 0.875rem;
-  font-weight: 650;
+  font-size: var(--t-sm);
+  font-weight: 600;
   line-height: 1.6rem;
   padding: 0 0.6rem;
   border-radius: 99px;

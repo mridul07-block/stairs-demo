@@ -55,7 +55,7 @@ Rules from the research, used in E to H:
 - **Light screens.** Nielsen Norman Group advises against dark by default; people generally read better in light mode.
 - **All sections always visible on the left, with words.** Hidden menus made people at least 39% slower on computers.
 - **Icons always have a label.**
-- **18 px main text**, or 21 px with the "Bigger text" button. On phones it starts at 17 px, with small chart numbers from about 12 px.
+- **Revised 18 December 2026, at the owner's request ("everything looks so big"):** Geist, 14 px main text on a computer and 15 px on a phone (16 px on client pages), one scale of 12 / 13 / 14 / 16 / 20 / 24 / 28 px, 32 px buttons (40 px on phones), a 240 px menu and a 48 px top bar, the sizes most product design systems share (Atlassian, IBM Carbon, Microsoft Fluent, GitHub Primer, Shopify Polaris). Calm greys, near-black buttons; STAIRS red only for brand marks. The "Bigger text" button was removed.
 - **Details open at the side**, so the list stays in view.
 - **Colour shows the service, and the name is always written too.**
 

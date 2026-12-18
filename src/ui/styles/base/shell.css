@@ -20,7 +20,7 @@
   display: grid;
 }
 .logo img {
-  height: 2.25rem;
+  height: 36px;
   display: block;
 }
 .sidebar nav {
@@ -31,10 +31,10 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.75rem;
+  min-height: var(--control);
   padding: 0 0.75rem;
   border-radius: var(--r);
-  font-weight: 550;
+  font-weight: 500;
 }
 .sidebar nav a:hover {
   background: var(--nav-hover);
@@ -42,14 +42,14 @@
 .sidebar nav [aria-current] {
   background: var(--nav-on);
   color: var(--nav-on-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 .sidebar em {
   margin-left: auto;
   font-style: normal;
-  font-size: 0.875rem;
-  font-weight: 700;
-  background: var(--action);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  background: var(--brand);
   color: #fff;
   min-width: 1.5rem;
   text-align: center;
@@ -58,7 +58,7 @@
 }
 .sample {
   margin-top: auto;
-  font-size: 0.875rem;
+  font-size: var(--t-sm);
   color: inherit;
   padding: 0 0.75rem;
 }
@@ -84,14 +84,14 @@
 form select,
 form input,
 .search input {
-  min-height: 2.75rem;
-  border: 1px solid var(--control);
+  min-height: var(--control);
+  border: 1px solid var(--control-line);
   border-radius: var(--r);
   background: var(--surface);
   padding: 0 0.75rem;
 }
 .branch select {
-  font-weight: 650;
+  font-weight: 600;
 }
 .search {
   position: relative;
@@ -140,21 +140,4 @@ form input,
 }
 .found p {
   padding: 0.6rem;
-}
-.textsize {
-  margin-left: auto;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: var(--r);
-  white-space: nowrap;
-}
-.textsize:hover {
-  background: var(--hover);
-}
-.textsize[aria-pressed='true'] {
-  background: var(--soft);
-  font-weight: 650;
 }

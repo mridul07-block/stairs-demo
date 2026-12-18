@@ -16,12 +16,12 @@
   align-items: center;
 }
 .list-find input {
-  min-height: 2.75rem;
+  min-height: var(--control);
   width: 14rem;
   max-width: 100%;
 }
 .list-find .btn {
-  min-height: 2.75rem;
+  min-height: var(--control);
 }
 .list-more {
   margin-top: 0.75rem;
@@ -115,7 +115,7 @@ a.name:hover strong {
 .more-actions summary {
   cursor: pointer;
   color: var(--link);
-  min-height: 2.75rem;
+  min-height: var(--control);
   display: flex;
   align-items: center;
 }

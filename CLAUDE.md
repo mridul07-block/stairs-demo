@@ -35,6 +35,7 @@ A sales demo for STAIRS Physiotherapy & Fitness. Sample data only. The user is n
 - Migrations: generate with `pnpm db:generate`; hand-written SQL (triggers, exclusion rules, revokes) goes in a `drizzle-kit generate --custom` file. Never `drizzle-kit push`. Every table: RLS on, no policies; `updated_at` tables add the `set_updated_at` trigger.
 - Commands that write to a database take `--target local|hosted` (see `scripts/lib/target.ts`).
 - A constant shared by server and browser code lives in a plain file, never in a `'use client'` file: the server would get a reference, not the value.
-- Check screens in Claude in Chrome on the user's own PC, at phone and desktop widths, in both text sizes. No headless browser.
+- Check screens in Claude in Chrome on the user's own PC, at phone and desktop widths. No headless browser.
+- Type and sizes come from the tokens in `src/ui/styles/tokens.css` (Geist, 14 px body, 12/13/14/16/20/24/28 scale, 32 px controls). Use the tokens, never a new size. No text-size switch: the owner asked for it to go.
 - Local database uses ports 553xx so it can run beside other projects. App runs on port 3100.
 - Next.js traps already paid for: no app-wide `loading.tsx`; do not set cookies in a server-action response; `/p/*` needs `Referrer-Policy: same-origin`.

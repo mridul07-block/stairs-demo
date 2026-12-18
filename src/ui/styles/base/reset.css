@@ -1,4 +1,4 @@
-/* Reset and type. Sizes are in rem, so "Bigger text" scales everything. */
+/* Reset and type. Sizes are in rem: 1rem is 14 px here and 15 px on a phone. */
 *,
 *::before,
 *::after {
@@ -7,18 +7,18 @@
 [hidden] {
   display: none !important;
 }
+/* A share of the reader's own default size, so a browser set to larger text still grows. */
 html {
-  font-size: 16px;
-}
-html.bigger {
-  font-size: 19px;
+  font-size: 87.5%;
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 1rem/1.5 var(--font);
+  font: 400 1rem/1.45 var(--font);
   -webkit-font-smoothing: antialiased;
+  /* Every digit the same width, so money and counts line up in columns. */
+  font-variant-numeric: tabular-nums;
 }
 h1,
 h2,
@@ -58,7 +58,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 p {
@@ -67,23 +67,23 @@ p {
 }
 strong,
 b {
-  font-weight: 650;
+  font-weight: 600;
 }
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--t-2xl);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
 }
 h2 {
-  font-size: 1.125rem;
+  font-size: var(--t-lg);
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: 600;
 }
 h3 {
-  font-size: 1rem;
+  font-size: var(--t-md);
   margin: 1.25rem 0 0.5rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .i {
   width: 1.25rem;
