@@ -23,6 +23,24 @@ export const PERMISSIONS = {
   'health.read': ['owner', 'branch_manager', 'physio', 'coach'],
   /** See the app as another person. Checked against the person signed in, never the one shown. */
   'view_as.use': ['owner'],
+
+  // What people may change.
+  'clients.edit': ['owner', 'branch_manager', 'front_desk'],
+  'visits.book': ['owner', 'branch_manager', 'front_desk'],
+  'visits.cancel': ['owner', 'branch_manager', 'front_desk'],
+  /** Check in, start, finish and no-show. Physios and coaches only for their own visits. */
+  'visits.step': ['owner', 'branch_manager', 'front_desk', 'physio', 'coach'],
+  'packages.sell': ['owner', 'branch_manager', 'front_desk'],
+  'payments.take': ['owner', 'branch_manager', 'front_desk'],
+  /** Let a client off a fee, or give a session back. Always with a reason and a name. */
+  'fees.waive': ['owner', 'branch_manager'],
+  'notes.write': ['physio', 'coach'],
+  /** Reply in a chat, take it over from the bot, move a lead along. */
+  'leads.work': ['owner', 'branch_manager', 'front_desk'],
+  'team.edit': ['owner', 'branch_manager'],
+  /** Services, prices and what a package contains. */
+  'catalogue.edit': ['owner'],
+  'settings.edit': ['owner'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Action = keyof typeof PERMISSIONS;

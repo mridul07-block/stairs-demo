@@ -21,6 +21,18 @@ const EXPECTED: Record<Action, Record<Role, boolean>> = {
   'settings.view': row('owner'),
   'health.read': row('owner', 'branch_manager', 'physio', 'coach'),
   'view_as.use': row('owner'),
+  'clients.edit': row('owner', 'branch_manager', 'front_desk'),
+  'visits.book': row('owner', 'branch_manager', 'front_desk'),
+  'visits.cancel': row('owner', 'branch_manager', 'front_desk'),
+  'visits.step': row('owner', 'branch_manager', 'front_desk', 'physio', 'coach'),
+  'packages.sell': row('owner', 'branch_manager', 'front_desk'),
+  'payments.take': row('owner', 'branch_manager', 'front_desk'),
+  'fees.waive': row('owner', 'branch_manager'),
+  'notes.write': row('physio', 'coach'),
+  'leads.work': row('owner', 'branch_manager', 'front_desk'),
+  'team.edit': row('owner', 'branch_manager'),
+  'catalogue.edit': row('owner'),
+  'settings.edit': row('owner'),
 };
 
 function row(...allowed: Role[]): Record<Role, boolean> {

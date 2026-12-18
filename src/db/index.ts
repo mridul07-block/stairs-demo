@@ -3,6 +3,7 @@ import { serverEnv } from '@/lib/env';
 import { createDb, type Db } from './client';
 
 export type { Db, Tx } from './client';
+export { PG, pgCode } from './errors';
 
 /**
  * The app's database client: one connection per server instance, closed when idle so a frozen

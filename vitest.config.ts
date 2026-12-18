@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    // These need a real database: `pnpm test:db`.
+    exclude: ['**/node_modules/**', '**/*.db.test.ts'],
   },
 });

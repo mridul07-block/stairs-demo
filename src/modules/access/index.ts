@@ -18,3 +18,5 @@ export {
   type CurrentUser,
 } from './session';
 export { viewAsChoices, type StaffPerson } from './queries';
+export { attempt } from './attempt';
+export { actorStaffId, assertActor, inBranch, SYSTEM, type Actor } from './actor';

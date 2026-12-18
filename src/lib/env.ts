@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
 /**
+ * An optional WhatsApp value. `.env.example` lists these names with nothing after them, so an
+ * empty value counts as not set.
+ */
+const optionalText = (schema: z.ZodString = z.string().min(1)) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+/**
  * Server environment variables, checked in one place. Secrets live only in the environment;
  * `.env.example` lists every name. Read on each call so tests can stub `process.env`.
  */
@@ -23,6 +30,24 @@ const serverEnvSchema = z.object({
   JOBS_SECRET: z.string().min(32).optional(),
   /** Signs client links (/p/...) and the owner's "View as" cookie; at least 32 characters. */
   LINK_SECRET: z.string().min(32).optional(),
+  /** WhatsApp: Meta's ID of the number we send from. Without it nothing is sent to Meta. */
+  WHATSAPP_PHONE_NUMBER_ID: optionalText(),
+  /** WhatsApp: Meta's ID of the business account, which owns the templates and forms. */
+  WHATSAPP_BUSINESS_ACCOUNT_ID: optionalText(),
+  /** WhatsApp: the access token for sending. Never logged, never sent to the browser. */
+  WHATSAPP_ACCESS_TOKEN: optionalText(),
+  /** WhatsApp: the Meta app's secret, which signs every webhook and form request to us. */
+  WHATSAPP_APP_SECRET: optionalText(),
+  /** WhatsApp: the word we give Meta, which it repeats when it first checks our webhook address. */
+  WHATSAPP_VERIFY_TOKEN: optionalText(),
+  /** WhatsApp: PEM private key for form requests. The reader must turn literal `\n` into newlines. */
+  WHATSAPP_FLOW_PRIVATE_KEY: optionalText(),
+  /** WhatsApp: Meta's ID of the booking form. */
+  WHATSAPP_BOOKING_FLOW_ID: optionalText(),
+  /** WhatsApp: Meta's ID of the form that moves or cancels a booking. */
+  WHATSAPP_CHANGE_FLOW_ID: optionalText(),
+  /** WhatsApp: our public number for wa.me links; digits only, country code first, no plus. */
+  WHATSAPP_PUBLIC_NUMBER: optionalText(z.string().regex(/^[1-9]\d{6,14}$/)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

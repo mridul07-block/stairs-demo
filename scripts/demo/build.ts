@@ -494,11 +494,26 @@ export function buildDemo(input: BuildInput) {
             !isBusy(item.clientId, slot.day),
         )
         .sort((a, b) => (a.lastDay < b.lastDay ? -1 : 1));
-      const regular = due[0];
+      // Visits still to come are mostly returning clients, some coming a little sooner than
+      // usual; about one in ten is someone new.
+      const upcoming = endsAt.getTime() > input.now.getTime();
+      const someoneNew = upcoming && !slot.cancel && rng.chance(0.1);
+      const sooner =
+        due.length === 0 && upcoming
+          ? mine
+              .filter(
+                (item) =>
+                  (item.pack.left.get(baseKey) ?? 0) > 0 &&
+                  daysBetween(item.lastDay, slot.day) >= 2 &&
+                  !isBusy(item.clientId, slot.day),
+              )
+              .sort((x, y) => (x.lastDay < y.lastDay ? -1 : 1))[0]
+          : undefined;
+      const regular = someoneNew ? undefined : (due[0] ?? sooner);
       let key: ServiceKey = baseKey;
       let pack: Pack | null = regular?.pack ?? null;
       let clientId = regular?.clientId;
-      if (!regular && !slot.cancel && person.kind !== 'physio') {
+      if (!regular && !someoneNew && !slot.cancel && person.kind !== 'physio') {
         const memberKey: ServiceKey = person.kind === 'massage' ? 'massage' : 'strength-semi';
         const member = pool.find(
           (item) =>
@@ -523,7 +538,13 @@ export function buildDemo(input: BuildInput) {
         journey = newClient(
           person.branchId,
           person.kind,
-          new Date(startsAt.getTime() - rng.int(20, 120) * 3_600_000),
+          // They first wrote a day or so before the visit, and never in the future.
+          new Date(
+            Math.min(
+              startsAt.getTime() - rng.int(20, 120) * 3_600_000,
+              input.now.getTime() - rng.int(11, 40) * 3_600_000,
+            ),
+          ),
         );
         clientId = journey.clientId;
         firstVisit = true;
@@ -547,7 +568,11 @@ export function buildDemo(input: BuildInput) {
               : soon && rng.chance(0.4)
                 ? 'arrived'
                 : 'booked';
-      const earliest = pack ? pack.freeFrom : startsAt.getTime() - 5 * 86_400_000;
+      const earliest = pack
+        ? pack.freeFrom
+        : journey
+          ? journey.firstAt.getTime() + rng.int(3, 40) * 60_000
+          : Math.min(startsAt.getTime(), input.now.getTime()) - 5 * 86_400_000;
       // Nothing is booked or cancelled in the future, and nothing before its package was sold.
       const latest = input.now.getTime() - rng.int(10, 600) * 60_000;
       const bookedAt = new Date(

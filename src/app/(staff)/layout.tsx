@@ -9,6 +9,7 @@ import { PhoneTabs } from '@/ui/shell/phone-tabs';
 import { Sidebar } from '@/ui/shell/sidebar';
 import { TEXT_COOKIE } from '@/ui/shell/text-cookie';
 import { TextSize } from '@/ui/shell/text-size';
+import { ToastProvider } from '@/ui/toast';
 import { ViewingBanner } from '@/ui/shell/viewing-banner';
 
 /** The frame around every staff screen: menu, top bar, and the phone's bottom tabs. */
@@ -45,7 +46,9 @@ export default async function StaffLayout({ children }: { children: ReactNode })
             }))}
           />
         </div>
-        <main>{children}</main>
+        <ToastProvider>
+          <main>{children}</main>
+        </ToastProvider>
         <p className="sample-foot">Demo, sample data</p>
       </div>
       <PhoneTabs menu={menu} />
