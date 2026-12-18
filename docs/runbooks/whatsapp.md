@@ -6,10 +6,21 @@ swaps the test phone for a real WhatsApp number.
 
 It takes about an hour. Meta's review of the five timed messages can take a few hours more.
 
-**Where it stands (18 December 2026).** The site is online and already knows its check word
-(`WHATSAPP_VERIFY_TOKEN`) and that the forms are drafts. The Meta app `STAIRS demo` under Branmart
-is filled in but not created: Meta asks for your Facebook password on the last step, and only you
-may type that. Start at Part 1, step 3.
+**Where it stands (18 December 2026).**
+
+- Done: the Meta app `STAIRS demo` under Branmart, with Meta's test number. Its number and two
+  IDs are in `.env.hosted`. A system user `stairs-demo` (Employee, the lowest role) has the app
+  and the test WhatsApp account and nothing else. The site knows its check word and answers
+  Meta's check correctly.
+- Waiting for you, because Meta asks you to prove it is you: the **token** (Business settings →
+  System users → stairs-demo → Generate token: app `STAIRS demo`, expiry Never,
+  `whatsapp_business_messaging` and `whatsapp_business_management`) and the **app secret** (App
+  settings → Basic → Show). For each, press its Copy button and run
+  `pnpm hosted:env --from-clipboard WHATSAPP_ACCESS_TOKEN` (or `WHATSAPP_APP_SECRET`).
+- Then: the phones (Part 1, step 5), Parts 3 and 4, and the owner's number.
+- The test number sits in Branmart's shared "Test WhatsApp Business Account", which the Clinic Mx
+  demo also uses. Before Part 3, check that the two demos do not share one phone number: the
+  forms' key is set per number, and a second app on the same number would get the same messages.
 
 ## What is needed first
 
