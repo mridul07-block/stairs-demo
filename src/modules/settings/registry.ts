@@ -5,6 +5,8 @@ import { z } from 'zod';
  * holds one of these as a constant: it asks for the setting.
  */
 const wholeNumber = (min: number, max: number) => z.number().int().min(min).max(max);
+/** A sentence or two that people can rewrite. */
+const shortText = z.string().trim().min(1).max(600);
 
 export const SETTINGS = {
   'cancel.notice_hours': {
@@ -105,12 +107,49 @@ export const SETTINGS = {
     schema: wholeNumber(1, 10),
     default: 2,
   },
+  'messages.from_hour': {
+    group: 'Messages',
+    label: 'Do not message clients before',
+    unit: 'hour of the day (24 hour clock)',
+    schema: wholeNumber(0, 23),
+    default: 8,
+  },
+  'messages.until_hour': {
+    group: 'Messages',
+    label: 'Do not message clients from',
+    unit: 'hour of the day (24 hour clock)',
+    schema: wholeNumber(1, 24),
+    default: 20,
+  },
   'messages.summary_hour': {
     group: 'Messages',
     label: "Send the owner's evening summary at",
     unit: 'hour of the day (24 hour clock)',
     schema: wholeNumber(0, 23),
     default: 20,
+  },
+  'bot.answer_hours': {
+    group: 'WhatsApp assistant',
+    label: 'What the assistant says when asked about opening hours',
+    unit: 'text',
+    schema: shortText,
+    default: 'We are open Monday to Saturday, 8 am to 7 pm. We are closed on Sunday.',
+  },
+  'bot.handoff_line': {
+    group: 'WhatsApp assistant',
+    label: 'What the assistant says when it passes the chat to a person',
+    unit: 'text',
+    schema: shortText,
+    default:
+      'I have asked our front desk to reply to you here. They answer between 8 am and 7 pm, Monday to Saturday.',
+  },
+  'bot.emergency_words': {
+    group: 'WhatsApp assistant',
+    label: 'Words that mean "get urgent help" (separated by commas)',
+    unit: 'text',
+    schema: shortText,
+    default:
+      "chest pain, can't breathe, cannot breathe, trouble breathing, fainted, unconscious, stroke, heavy bleeding, severe bleeding, suicidal, lost control of my bladder, lost control of my bowel, can't feel my legs, cannot feel my legs, emergency",
   },
 } as const satisfies Record<
   string,

@@ -109,6 +109,10 @@
   white-space: pre-wrap;
 }
 .lead-msg-who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
   color: var(--muted);
   font-size: 0.875rem;
 }

@@ -1,6 +1,6 @@
 /** The people STAIRS looks after. */
 export { findClients, type ClientHit } from './queries';
-export { addClient, newClientSchema, normalPhone, updateClient } from './service';
+export { addClient, enrolLead, newClientSchema, normalPhone, updateClient } from './service';
 export {
   CLIENT_FILTERS,
   clientList,

@@ -301,7 +301,15 @@ export async function bookVisit(
  */
 export async function keepSlot(
   db: Db,
-  input: { staffId: string; branchId: string; serviceId: string; startsAt: Date; holder: string },
+  input: {
+    staffId: string;
+    branchId: string;
+    serviceId: string;
+    startsAt: Date;
+    holder: string;
+    /** When the time is for moving a visit: its own old time does not block the new one. */
+    ignoreAppointmentId?: string;
+  },
   now = new Date(),
 ): Promise<Date> {
   const settings = await loadSettings(db);

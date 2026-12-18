@@ -30,6 +30,11 @@ const serverEnvSchema = z.object({
   JOBS_SECRET: z.string().min(32).optional(),
   /** Signs client links (/p/...) and the owner's "View as" cookie; at least 32 characters. */
   LINK_SECRET: z.string().min(32).optional(),
+  /** The site's public address, for links we send in messages, e.g. https://demo.example. */
+  APP_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.url({ protocol: /^https?$/ }).optional(),
+  ),
   /** WhatsApp: Meta's ID of the number we send from. Without it nothing is sent to Meta. */
   WHATSAPP_PHONE_NUMBER_ID: optionalText(),
   /** WhatsApp: Meta's ID of the business account, which owns the templates and forms. */
@@ -46,8 +51,12 @@ const serverEnvSchema = z.object({
   WHATSAPP_BOOKING_FLOW_ID: optionalText(),
   /** WhatsApp: Meta's ID of the form that moves or cancels a booking. */
   WHATSAPP_CHANGE_FLOW_ID: optionalText(),
+  /** "true" while the forms are still drafts at Meta (before a business is verified). */
+  WHATSAPP_FLOWS_DRAFT: optionalText(z.string().regex(/^(true|false)$/)),
   /** WhatsApp: our public number for wa.me links; digits only, country code first, no plus. */
   WHATSAPP_PUBLIC_NUMBER: optionalText(z.string().regex(/^[1-9]\d{6,14}$/)),
+  /** The owner's own WhatsApp number, digits only with the country code, for the evening summary. */
+  WHATSAPP_OWNER_NUMBER: optionalText(z.string().regex(/^[1-9]\d{6,14}$/)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

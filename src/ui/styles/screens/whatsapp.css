@@ -1,1 +1,420 @@
-/* whatsapp screens. */
+/* The WhatsApp test phone. The chat is meant to look like a phone chat, so its two bubble
+   colours are WhatsApp's own; everything around it uses the app's tokens. */
+.wp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.wp-side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.wp-side h3 {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0.9rem 0 0.4rem;
+}
+.wp-side h3:first-child {
+  margin-top: 0;
+}
+.wp-stage {
+  position: sticky;
+  top: 5.5rem;
+}
+.wp-none {
+  padding: 1.25rem;
+}
+.wp-picks {
+  display: grid;
+  gap: 0.4rem;
+}
+.wp-picks button,
+.wp-list button {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.wp-picks button:hover:not(:disabled),
+.wp-list button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.wp-picks small,
+.wp-list small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.wp-links {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.wp-sends {
+  flex-wrap: wrap;
+}
+
+.wp {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: min(44rem, calc(100dvh - 11rem));
+  min-height: 28rem;
+  border: 1px solid var(--control);
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: #efeae2;
+}
+.wp-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.wp-top div {
+  display: grid;
+  min-width: 0;
+}
+.wp-top small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.wp-chat {
+  list-style: none;
+  margin: 0;
+  padding: 0.8rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.wp-empty,
+.wp-typing {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  background: var(--surface);
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.7rem;
+}
+.wp-typing {
+  align-self: flex-start;
+  letter-spacing: 0.2em;
+}
+.wp-msg {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 86%;
+  align-self: flex-start;
+}
+.wp-msg.mine {
+  align-self: flex-end;
+}
+.wp-bubble {
+  margin: 0;
+  padding: 0.45rem 0.65rem 0.3rem;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #111b21;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
+}
+.wp-msg.mine .wp-bubble {
+  background: #d9fdd3;
+}
+.wp-bubble time {
+  display: block;
+  text-align: right;
+  font-size: 0.72rem;
+  color: #54656f;
+}
+.wp-caption {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #54656f;
+}
+.wp-buttons {
+  display: grid;
+  gap: 0.3rem;
+}
+.wp-buttons button,
+.wp-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #027eb5;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
+}
+.wp-buttons button:disabled,
+.wp-list button:disabled {
+  color: #8696a0;
+  cursor: default;
+}
+.wp-list {
+  display: grid;
+  gap: 0.3rem;
+}
+.wp-list summary {
+  list-style: none;
+}
+.wp-list summary::-webkit-details-marker {
+  display: none;
+}
+.wp-list[open] summary {
+  margin-bottom: 0.3rem;
+}
+.wp-list button {
+  width: 100%;
+  margin-bottom: 0.25rem;
+  border: 0;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
+}
+.wp-place {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #111b21;
+  text-decoration: none;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
+}
+.wp-place span {
+  display: grid;
+}
+.wp-place small {
+  color: #54656f;
+}
+.wp-place small:last-child {
+  color: #027eb5;
+  font-weight: 600;
+}
+.wp-problem {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  background: var(--surface);
+}
+.wp-type {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.wp-type input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.wp-type .btn {
+  flex: none;
+  padding-inline: 0.8rem;
+}
+
+/* A form opened inside the phone covers the chat from the bottom, as WhatsApp's forms do. */
+.wf {
+  position: absolute;
+  inset: 2.5rem 0 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--surface);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
+}
+.wf-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.wf-top h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.wf .icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wf .icon-btn:hover {
+  background: var(--hover);
+}
+.wf-body {
+  overflow-y: auto;
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.wf-body select,
+.wf-body input:not([type='radio']) {
+  width: 100%;
+  margin: 0;
+}
+.wf-heading {
+  margin: 0;
+  font-weight: 600;
+}
+.wf-choices,
+.wf-times {
+  border: 0;
+  padding: 0;
+  margin: 0.2rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.wf-choices legend,
+.wf-times legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+.wf-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.wf-choice:has(input:checked) {
+  border-color: var(--ink);
+}
+.wf-choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+.wf-choice span {
+  flex: 1;
+  min-width: 0;
+}
+.wf-choice span {
+  display: grid;
+}
+.wf-choice small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.wf-times {
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+}
+.wf-times legend {
+  grid-column: 1 / -1;
+}
+.wf-times button {
+  padding: 0.5rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: center;
+  cursor: pointer;
+}
+.wf-times [aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.wf-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.wf-rule {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.wf-late {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  font-weight: 600;
+}
+.wf-late .i {
+  flex: none;
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 900px) {
+  .wp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wp-stage {
+    position: static;
+  }
+  .wp {
+    height: min(40rem, calc(100dvh - 9rem));
+  }
+}
+
+/* The reply box in a lead's panel. */
+.reply-box {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.reply-box textarea {
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--control);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+.reply-box .btn {
+  justify-self: start;
+}
+.wp-link {
+  color: #027eb5;
+  text-decoration: underline;
+}

@@ -1,10 +1,10 @@
 import 'server-only';
 import { z } from 'zod';
-import { PG, pgCode, type Db } from '@/db';
-import { eq } from 'drizzle-orm';
-import { client } from '@/db/schema';
+import { PG, pgCode, type Db, type Tx } from '@/db';
+import { eq, or } from 'drizzle-orm';
+import { client, lead } from '@/db/schema';
 import { UserError } from '@/lib/result';
-import { assertActor, type Actor } from '@/modules/access';
+import { assertActor, SYSTEM, type Actor } from '@/modules/access';
 import { audit } from '@/modules/audit';
 
 export const newClientSchema = z.object({
@@ -107,4 +107,62 @@ export async function updateClient(
     }
     throw error;
   }
+}
+
+/**
+ * Someone who wrote to us books for the first time and becomes a client. The lead keeps where
+ * they came from, so the client does too. If a client with the same WhatsApp ID or number is
+ * already there, that client is used. Runs inside the caller's transaction.
+ */
+export async function enrolLead(
+  tx: Tx,
+  input: { leadId: string; fullName: string; branchId: string },
+): Promise<string> {
+  const fullName = z.string().trim().min(2).max(80).parse(input.fullName);
+  const [asked] = await tx
+    .select()
+    .from(lead)
+    .where(eq(lead.id, input.leadId))
+    .limit(1)
+    .for('update');
+  if (!asked) throw new UserError('That enquiry could not be found.');
+  if (asked.clientId) return asked.clientId;
+  const phone = asked.phone && /^\+[1-9][0-9]{7,14}$/.test(asked.phone) ? asked.phone : null;
+  const same = [
+    ...(asked.waUserId ? [eq(client.waUserId, asked.waUserId)] : []),
+    ...(phone ? [eq(client.phone, phone)] : []),
+  ];
+  const [known] =
+    same.length > 0
+      ? await tx
+          .select({ id: client.id })
+          .from(client)
+          .where(or(...same))
+          .limit(1)
+      : [];
+  let clientId = known?.id;
+  if (!clientId) {
+    const [made] = await tx
+      .insert(client)
+      .values({
+        fullName,
+        phone,
+        waUserId: asked.waUserId,
+        homeBranchId: input.branchId,
+        source: asked.source,
+      })
+      .returning({ id: client.id });
+    if (!made) throw new UserError('The client could not be saved.');
+    clientId = made.id;
+    await audit(tx, SYSTEM, 'client.add', 'client', clientId, { from: 'whatsapp' });
+  }
+  await tx
+    .update(lead)
+    .set({
+      clientId,
+      fullName,
+      branchId: asked.branchId ?? input.branchId,
+    })
+    .where(eq(lead.id, asked.id));
+  return clientId;
 }

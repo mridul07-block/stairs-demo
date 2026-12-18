@@ -1,0 +1,431 @@
+{
+  "version": "7.3",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "WHAT": ["WHEN"],
+    "WHEN": ["WHO"],
+    "WHO": ["CONFIRM"],
+    "CONFIRM": []
+  },
+  "screens": [
+    {
+      "id": "WHAT",
+      "title": "Book a visit",
+      "data": {
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "b1",
+              "title": "Koramangala"
+            }
+          ]
+        },
+        "branch": {
+          "type": "string",
+          "__example__": "b1"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "s1",
+              "title": "Physiotherapy",
+              "description": "60 minutes. ₹1,500"
+            }
+          ]
+        },
+        "service": {
+          "type": "string",
+          "__example__": "s1"
+        },
+        "ask_name": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "name": {
+          "type": "string",
+          "__example__": ""
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.error}",
+            "font-weight": "bold",
+            "visible": "${data.has_error}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "branch",
+            "label": "Branch",
+            "required": true,
+            "data-source": "${data.branches}",
+            "init-value": "${data.branch}",
+            "on-select-action": {
+              "name": "data_exchange",
+              "payload": {
+                "trigger": "branch",
+                "branch": "${form.branch}"
+              }
+            }
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "service",
+            "label": "What would you like to book?",
+            "required": true,
+            "data-source": "${data.services}",
+            "init-value": "${data.service}"
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "Your name",
+            "input-type": "text",
+            "required": false,
+            "visible": "${data.ask_name}",
+            "init-value": "${data.name}"
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "branch": "${form.branch}",
+                "service": "${form.service}",
+                "name": "${form.name}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WHEN",
+      "title": "Pick a day and time",
+      "data": {
+        "heading": {
+          "type": "string",
+          "__example__": "Physiotherapy at Koramangala"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "2026-12-19",
+              "title": "Tomorrow, Sat 19 Dec"
+            }
+          ]
+        },
+        "day": {
+          "type": "string",
+          "__example__": "2026-12-19"
+        },
+        "times": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "630",
+              "title": "10:30 am"
+            }
+          ]
+        },
+        "has_times": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "no_times": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "none_note": {
+          "type": "string",
+          "__example__": "There are no free times on this day. Please pick another day."
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "${data.heading}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.error}",
+            "font-weight": "bold",
+            "visible": "${data.has_error}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "day",
+            "label": "Day",
+            "required": true,
+            "data-source": "${data.days}",
+            "init-value": "${data.day}",
+            "on-select-action": {
+              "name": "data_exchange",
+              "payload": {
+                "trigger": "day",
+                "day": "${form.day}"
+              }
+            }
+          },
+          {
+            "type": "Dropdown",
+            "name": "time",
+            "label": "Time",
+            "required": false,
+            "data-source": "${data.times}",
+            "visible": "${data.has_times}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.none_note}",
+            "visible": "${data.no_times}"
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "day": "${form.day}",
+                "time": "${form.time}"
+              }
+            },
+            "enabled": "${data.has_times}"
+          }
+        ]
+      },
+      "refresh_on_back": true
+    },
+    {
+      "id": "WHO",
+      "title": "Who would you like to see?",
+      "data": {
+        "heading": {
+          "type": "string",
+          "__example__": "Tomorrow, Sat 19 Dec at 10:30 am"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "any",
+              "title": "First available"
+            }
+          ]
+        },
+        "person": {
+          "type": "string",
+          "__example__": "any"
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "${data.heading}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.error}",
+            "font-weight": "bold",
+            "visible": "${data.has_error}"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "person",
+            "label": "With",
+            "required": true,
+            "data-source": "${data.people}",
+            "init-value": "${data.person}"
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "person": "${form.person}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CONFIRM",
+      "title": "Check and confirm",
+      "data": {
+        "what": {
+          "type": "string",
+          "__example__": "Physiotherapy, 60 minutes"
+        },
+        "when": {
+          "type": "string",
+          "__example__": "Tomorrow, Sat 19 Dec at 10:30 am"
+        },
+        "who": {
+          "type": "string",
+          "__example__": "With Kavya"
+        },
+        "where": {
+          "type": "string",
+          "__example__": "Koramangala"
+        },
+        "pay": {
+          "type": "string",
+          "__example__": "₹1,500, paid at the clinic."
+        },
+        "rule": {
+          "type": "string",
+          "__example__": "You can change or cancel free of charge until 24 hours before."
+        },
+        "error": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_error": {
+          "type": "boolean",
+          "__example__": false
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.error}",
+            "font-weight": "bold",
+            "visible": "${data.has_error}"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "${data.what}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.when}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.who}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.where}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.pay}"
+          },
+          {
+            "type": "TextCaption",
+            "text": "${data.rule}"
+          },
+          {
+            "type": "Footer",
+            "label": "Confirm booking",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "confirm": "yes"
+              }
+            }
+          }
+        ]
+      },
+      "terminal": true,
+      "success": true
+    }
+  ]
+}

@@ -134,7 +134,7 @@ describe.skipIf(!local)('packages and money, against the database', () => {
     const clientId = await newClient();
     const [type] = await db.select().from(packageType).limit(1);
     if (!type) throw new Error('no package');
-    const input = { clientId, packageTypeId: type.id, branchId, method: 'cash' };
+    const input = { clientId, packageTypeId: type.id, branchId, method: 'cash' as const };
     await expect(
       sellPackage(db, testActor('front_desk', [otherBranchId], deskId), input),
     ).rejects.toBeInstanceOf(AccessDeniedError);

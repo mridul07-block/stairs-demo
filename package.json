@@ -25,6 +25,7 @@
     "db:generate": "drizzle-kit generate",
     "demo:users": "node --env-file=.env.local --conditions=react-server --import tsx scripts/demo-users.ts",
     "demo:reset": "node --env-file=.env.local --conditions=react-server --import tsx scripts/demo-reset.ts",
+    "whatsapp:setup": "node --env-file=.env.local --conditions=react-server --import tsx scripts/whatsapp-setup.ts",
     "test:db": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.db.config.ts"
   },
   "dependencies": {

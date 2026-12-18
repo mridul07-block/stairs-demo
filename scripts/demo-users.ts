@@ -16,13 +16,46 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { ROLE_LABEL, type Role } from '@/modules/access/roles';
 import { readTarget } from './lib/target';
 
-/** Their five real branches, in the order their website lists them. */
+/**
+ * Their five real branches, in the order their website lists them, with the addresses the site
+ * gives. The map pins are near each address, not surveyed: check them before any real use.
+ */
 const BRANCHES = [
-  { slug: 'koramangala', name: 'Koramangala' },
-  { slug: 'indiranagar', name: 'Indiranagar' },
-  { slug: 'ulsoor', name: 'Ulsoor' },
-  { slug: 'new-bel-road', name: 'New BEL Road' },
-  { slug: 'whitefield', name: 'Whitefield' },
+  {
+    slug: 'koramangala',
+    name: 'Koramangala',
+    address: 'No. 577, 4th floor, 8th Block, 80 Feet Road, Koramangala',
+    latitude: 12.9416,
+    longitude: 77.62,
+  },
+  {
+    slug: 'indiranagar',
+    name: 'Indiranagar',
+    address: 'MSK Plaza, 100 Feet Road, Indiranagar',
+    latitude: 12.9719,
+    longitude: 77.6412,
+  },
+  {
+    slug: 'ulsoor',
+    name: 'Ulsoor',
+    address: 'Salma Business House, Kensington Road, Ulsoor',
+    latitude: 12.9779,
+    longitude: 77.62,
+  },
+  {
+    slug: 'new-bel-road',
+    name: 'New BEL Road',
+    address: '80 Feet Road, RMV 2nd Stage, New BEL Road',
+    latitude: 13.0306,
+    longitude: 77.57,
+  },
+  {
+    slug: 'whitefield',
+    name: 'Whitefield',
+    address: 'Sree Bywaweshwara Arcade, Siddapura, Whitefield',
+    latitude: 12.9569,
+    longitude: 77.7306,
+  },
 ] as const;
 
 /** Invented people. No real STAIRS staff member appears in the demo. */
@@ -85,7 +118,16 @@ async function main() {
       await db
         .insert(branch)
         .values({ ...item, sortOrder })
-        .onConflictDoUpdate({ target: branch.slug, set: { name: item.name, sortOrder } });
+        .onConflictDoUpdate({
+          target: branch.slug,
+          set: {
+            name: item.name,
+            address: item.address,
+            latitude: item.latitude,
+            longitude: item.longitude,
+            sortOrder,
+          },
+        });
     }
     const branchId = new Map((await db.select().from(branch)).map((row) => [row.slug, row.id]));
 
