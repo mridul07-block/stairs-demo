@@ -69,12 +69,17 @@ describe.skipIf(!local)('timed messages, against the database', () => {
       method: 'cash',
     });
     // A visit 20 hours after "now", booked two days before it, so its reminder is due.
-    const [physio] = await db
-      .select({ id: staff.id })
-      .from(staff)
-      .where(eq(staff.role, 'physio'))
-      .limit(1);
     const startsAt = new Date(now.getTime() + 20 * 3_600_000);
+    // A physio with nothing booked in that hour, so the sample data cannot be in the way.
+    const [physio] = await db.execute<{ id: string }>(/* sql */ `
+      select s.id from staff s
+      where s.role = 'physio' and not exists (
+        select 1 from appointment a
+        where a.staff_id = s.id and a.status <> 'cancelled'
+          and tstzrange(a.starts_at, a.ends_at) &&
+              tstzrange('${startsAt.toISOString()}', '${new Date(startsAt.getTime() + 3_600_000).toISOString()}')
+      )
+      limit 1`);
     const [visit] = await db.execute<{ id: string }>(/* sql */ `
       insert into appointment (branch_id, staff_id, client_id, service_id, starts_at, ends_at,
                                status, price_paise, source, created_at)

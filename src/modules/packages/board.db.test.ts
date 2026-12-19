@@ -98,6 +98,8 @@ describe.skipIf(!local)('packages board, against the database', () => {
       packageBoard(db, testUser('marketing'), { branchId: mine, tab: 'active', today }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
     const all = await packageBoard(db, testUser('owner'), { branchId: null, tab: 'active', today });
-    expect(all.counts.active).toBeGreaterThan(900);
+    const one = await packageBoard(db, testUser('owner'), { branchId: mine, tab: 'active', today });
+    // All branches together hold more than any single one.
+    expect(all.counts.active).toBeGreaterThan(one.counts.active);
   });
 });

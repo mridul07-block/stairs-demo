@@ -60,19 +60,23 @@ export interface BuildInput {
   logins: { id: string; role: string; fullName: string; branchSlug: string | null }[];
 }
 
-export const HISTORY_DAYS = 180;
+/** Three months: enough for "this month against last month" and for packages to run out. */
+export const HISTORY_DAYS = 90;
 export const AHEAD_DAYS = 14;
 /** Leads and ad figures are kept for this many days back. */
 export const LEAD_DAYS = 90;
 
-/** People per branch, as their website lists them; New BEL Road lists nobody, so 3 invented. */
+/**
+ * A small core team per branch, so every figure on screen is easy to follow in a meeting (20
+ * people in all; their website lists about 43). Koramangala is still the biggest and fullest.
+ */
 const TEAMS: Record<string, { physio: number; coach: number; scientist: number; massage: number }> =
   {
-    koramangala: { physio: 11, coach: 5, scientist: 0, massage: 1 },
-    indiranagar: { physio: 7, coach: 1, scientist: 0, massage: 1 },
-    ulsoor: { physio: 8, coach: 1, scientist: 2, massage: 1 },
-    'new-bel-road': { physio: 3, coach: 0, scientist: 0, massage: 0 },
-    whitefield: { physio: 4, coach: 0, scientist: 0, massage: 0 },
+    koramangala: { physio: 4, coach: 2, scientist: 0, massage: 1 },
+    indiranagar: { physio: 3, coach: 1, scientist: 0, massage: 0 },
+    ulsoor: { physio: 3, coach: 1, scientist: 0, massage: 1 },
+    'new-bel-road': { physio: 2, coach: 0, scientist: 0, massage: 0 },
+    whitefield: { physio: 2, coach: 0, scientist: 0, massage: 0 },
   };
 
 /** The share of working hours booked in the current week. The story: Koramangala is too full, Whitefield has room. */
@@ -1013,8 +1017,9 @@ export function buildDemo(input: BuildInput) {
       replied: true,
       name: clientName.get(journey.clientId) ?? null,
     });
+    // Chats that came to nothing, kept to about half of a real ad's share so the lists stay short.
     const extra = journey.ad ? (ADS.find((item) => item.code === journey.ad)?.extra ?? 0) : 1.2;
-    const count = Math.round(extra * (0.6 + rng.next() * 0.8));
+    const count = Math.round(extra * (0.3 + rng.next() * 0.4));
     for (let i = 0; i < count; i += 1) {
       const day = addDays(istDay(journey.firstAt), rng.int(-2, 2));
       if (day < leadsFrom || day > today) continue;

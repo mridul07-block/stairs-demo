@@ -195,8 +195,8 @@ Their policy says "24 hours in advance (before 6pm)" and "depending on the packa
 ## 7. Sample data
 
 - Their real 5 branches, services and public prices. **All people are invented, staff included**, and no real staff member gets made-up performance figures. Somya Rout appears only in the ₹1,200 fee rule.
-- Team sizes follow their site: Koramangala 11 physios and 5 coaches, Ulsoor 8 physios, 1 coach and 2 sports scientists, Indiranagar 7 and 1, Whitefield 4. New BEL Road lists nobody, so we use 3 invented.
-- 90 days of history, about 400 clients.
+- **Simplified 19 December 2026, at the owner's request, so it is easy to explain:** a small core team of 20 (Koramangala 4 physios, 2 coaches and 1 massage therapist; Indiranagar 3 and 1; Ulsoor 3, 1 and 1; New BEL Road 2; Whitefield 2), where their site lists about 43.
+- 90 days of history: about 950 clients, 80 visits on a normal day across the five branches, and about half as many lost enquiries per client won as a real ad brings.
 - The story must come out of the data, not be typed on screen: Koramangala about 89% full, Whitefield about 58%, one ad clearly good, one clearly poor.
 - One command resets everything and sets the demo date, so "today" is busy whenever the meeting is.
 
