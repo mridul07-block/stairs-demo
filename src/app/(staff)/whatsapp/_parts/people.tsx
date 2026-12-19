@@ -127,10 +127,13 @@ export function SendNow({
   isOwner,
   isClient,
   mayRunSchedule,
+  only,
 }: {
   as: string;
   isOwner: boolean;
   isClient: boolean;
+  /** Show only these messages (the demo showcase picks the ones that fit its scene). */
+  only?: readonly string[];
   /** Only the owner may run every branch's timed messages by hand. */
   mayRunSchedule: boolean;
 }) {
@@ -149,7 +152,7 @@ export function SendNow({
           Evening summary
         </ActButton>
       ) : (
-        CLIENT_SENDS.map(([key, label]) => (
+        CLIENT_SENDS.filter(([key]) => !only || only.includes(key)).map(([key, label]) => (
           <ActButton key={key} className="btn quiet" action={sendNowAction.bind(null, as, key)}>
             {label}
           </ActButton>

@@ -22,6 +22,8 @@ export interface DemoContext {
 
 export type Card = 'intro' | 'messages' | 'close';
 export type PhoneOf = 'story' | 'late' | 'owner' | null;
+export type SendKey =
+  'visit_reminder' | 'sessions_low' | 'package_ending' | 'missed_you' | 'day_summary';
 
 export interface Scene {
   key: string;
@@ -34,8 +36,8 @@ export interface Scene {
   screen: ((ctx: DemoContext) => string | null) | null;
   card?: Card;
   phone: PhoneOf;
-  /** Show the buttons that send the timed messages under the phone. */
-  sends?: boolean;
+  /** The timed messages this scene sends from buttons under the phone. */
+  sends?: readonly SendKey[];
   /** The WhatsApp messages this scene shows. */
   messages: string[];
   /** Shown instead of the screen until the story has got this far. */
@@ -82,6 +84,17 @@ export const SCENES: readonly Scene[] = [
     messages: [],
   },
   {
+    key: 'reminder',
+    short: 'Reminder',
+    title: 'The day before, a reminder on WhatsApp',
+    notice: 'Fewer no-shows: every client is reminded before the visit, by itself.',
+    screen: visitOf,
+    waitFor: 'visit',
+    phone: 'story',
+    sends: ['visit_reminder'],
+    messages: ['⏰ Visit reminder'],
+  },
+  {
     key: 'arrive',
     short: 'Health form',
     title: 'She fills in the health form on her phone',
@@ -103,19 +116,14 @@ export const SCENES: readonly Scene[] = [
   },
   {
     key: 'nudges',
-    short: 'Reminders',
+    short: 'Coming back',
     title: 'WhatsApp keeps her coming back',
-    notice: 'Reminders and nudges go out by themselves, at the right time.',
+    notice: 'Nudges go out by themselves, so packages get used and renewed.',
     screen: (ctx) => (ctx.story?.clientId ? `/clients/${ctx.story.clientId}` : null),
     waitFor: 'client',
     phone: 'story',
-    sends: true,
-    messages: [
-      '⏰ Visit reminder',
-      '📦 Few sessions left',
-      '⏳ Package ending soon',
-      '👋 We miss you',
-    ],
+    sends: ['sessions_low', 'package_ending', 'missed_you'],
+    messages: ['📦 Few sessions left', '⏳ Package ending soon', '👋 We miss you'],
   },
   {
     key: 'late',
@@ -170,7 +178,7 @@ export const SCENES: readonly Scene[] = [
     notice: 'No need to open anything: the day comes to you.',
     screen: () => '/home',
     phone: 'owner',
-    sends: true,
+    sends: ['day_summary'],
     messages: ['📊 Evening summary'],
   },
   {

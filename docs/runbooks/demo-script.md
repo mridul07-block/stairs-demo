@@ -204,7 +204,18 @@ Say:
 
 - The front desk sees every WhatsApp booking the moment it is made.
 
-### 3. She fills in the health form on her phone
+### 3. The day before, a reminder on WhatsApp
+
+Press:
+
+- Under the phone, press “Visit reminder”. The reminder for her visit arrives.
+
+Say:
+
+- Every client is reminded the day before, by itself. Fewer no-shows, less work at the desk.
+- In real life it goes out on its own the day before; here we send it now so you can see it.
+
+### 4. She fills in the health form on her phone
 
 Press:
 
@@ -217,7 +228,7 @@ Say:
 - The front desk sees only that the form is in, never what it says.
 - Marketing can never open health answers at all. Each role sees only its part.
 
-### 4. She buys a package: one payment, five services
+### 5. She buys a package: one payment, five services
 
 Press:
 
@@ -230,18 +241,18 @@ Say:
 - If a client ever says “I had six sessions left”, you show them line by line.
 - Lines are never changed, only added, so the count can always be explained.
 
-### 5. WhatsApp keeps her coming back
+### 6. WhatsApp keeps her coming back
 
 Press:
 
-- Under the phone, press each button: Visit reminder, Few sessions left, Package ends soon, We miss you.
+- Under the phone, press each button: Few sessions left, Package ends soon, We miss you.
 
 Say:
 
 - Normally these go out on their own: the day before a visit, when two sessions are left, before a package ends, and when someone stops coming.
 - Each one brings back money that would otherwise be forgotten.
 
-### 6. A client changes a visit at the last minute
+### 7. A client changes a visit at the last minute
 
 Press:
 
@@ -253,7 +264,7 @@ Say:
 
 - The ₹600, the 24 hours, and ₹1,200 for the senior consultant are your settings. You change them yourself.
 
-### 7. Questions answered, and a person when needed
+### 8. Questions answered, and a person when needed
 
 Press:
 
@@ -265,7 +276,7 @@ Say:
 - It never invents an answer: prices, branches and hours come from your settings.
 - Words like “chest pain” get an emergency reply at once and alert your team.
 
-### 8. The owner’s morning: the whole business on one screen
+### 9. The owner’s morning: the whole business on one screen
 
 Press:
 
@@ -277,7 +288,7 @@ Say:
 
 - Every amount opens into names, so someone can act on it today.
 
-### 9. Which branch needs help
+### 10. Which branch needs help
 
 Press:
 
@@ -287,7 +298,7 @@ Say:
 
 - The suggestions come in order: move staff, run ads, then hire.
 
-### 10. Which ads bring paying clients
+### 11. Which ads bring paying clients
 
 Press:
 
@@ -297,7 +308,7 @@ Say:
 
 - Today you see messages; here you see which ad actually brings money.
 
-### 11. At 8 pm, the day arrives on the owner’s WhatsApp
+### 12. At 8 pm, the day arrives on the owner’s WhatsApp
 
 Press:
 
@@ -307,7 +318,7 @@ Say:
 
 - Visits done, missed, money collected, new enquiries and tomorrow, in one message.
 
-### 12. Every WhatsApp message, and when it goes
+### 13. Every WhatsApp message, and when it goes
 
 Press:
 
@@ -317,7 +328,7 @@ Say:
 
 - All of these are sent by the system itself, at the right moment.
 
-### 13. What changes for STAIRS
+### 14. What changes for STAIRS
 
 Press:
 

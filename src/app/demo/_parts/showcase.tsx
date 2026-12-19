@@ -240,7 +240,7 @@ export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
     ? `/demo/phone?${new URLSearchParams({
         as: phoneAs,
         ...(scene.phone === 'story' && ctx.say ? { say: ctx.say } : {}),
-        ...(scene.sends ? { sends: '1' } : {}),
+        ...(scene.sends ? { sends: scene.sends.join(',') } : {}),
       }).toString()}`
     : null;
 

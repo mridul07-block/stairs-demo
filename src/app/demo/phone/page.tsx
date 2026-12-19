@@ -26,6 +26,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           throw error;
         })
       : null;
+  // Which timed messages this scene sends from the buttons under the phone.
+  const sends = (one(params.sends) ?? '').split(',').filter(Boolean);
   if (!chat) {
     return (
       <main className="demo-phone demo-phone-idle">
@@ -41,13 +43,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         firstWords={chat.chatId ? '' : (one(params.say) ?? '')}
         linksHere
       />
-      {one(params.sends) === '1' ? (
+      {sends.length > 0 ? (
         <div className="demo-sends">
           <SendNow
             as={chat.as}
             isOwner={chat.isOwner}
             isClient={chat.clientId !== null}
             mayRunSchedule={false}
+            only={sends}
           />
         </div>
       ) : null}
