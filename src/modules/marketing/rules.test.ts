@@ -49,7 +49,7 @@ describe('the period', () => {
   it('reads 7, 30 and 90 from the address and falls back to 30', () => {
     expect(periodOf('7')).toBe(7);
     expect(periodOf('30')).toBe(30);
-    expect(periodOf('90')).toBe(90);
+    expect(periodOf('60')).toBe(60);
     expect(periodOf(undefined)).toBe(30);
     expect(periodOf('')).toBe(30);
     expect(periodOf('14')).toBe(30);

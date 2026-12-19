@@ -118,7 +118,7 @@ describe('what is in the address', () => {
   it('reads the period, falling back to 14 days', () => {
     expect(periodOf(undefined)).toBe(14);
     expect(periodOf('30')).toBe(30);
-    expect(periodOf('90')).toBe(90);
+    expect(periodOf('60')).toBe(60);
     expect(periodOf('7')).toBe(14);
     expect(periodOf('all')).toBe(14);
   });

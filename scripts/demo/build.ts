@@ -60,21 +60,21 @@ export interface BuildInput {
   logins: { id: string; role: string; fullName: string; branchSlug: string | null }[];
 }
 
-/** Three months: enough for "this month against last month" and for packages to run out. */
-export const HISTORY_DAYS = 90;
+/** Two months: enough for "this month against last month" and for packages to run out. */
+export const HISTORY_DAYS = 60;
 export const AHEAD_DAYS = 14;
 /** Leads and ad figures are kept for this many days back. */
-export const LEAD_DAYS = 90;
+export const LEAD_DAYS = 60;
 
 /**
- * A small core team per branch, so every figure on screen is easy to follow in a meeting (20
+ * A small core team per branch, so every figure on screen is easy to follow in a meeting (15
  * people in all; their website lists about 43). Koramangala is still the biggest and fullest.
  */
 const TEAMS: Record<string, { physio: number; coach: number; scientist: number; massage: number }> =
   {
-    koramangala: { physio: 4, coach: 2, scientist: 0, massage: 1 },
-    indiranagar: { physio: 3, coach: 1, scientist: 0, massage: 0 },
-    ulsoor: { physio: 3, coach: 1, scientist: 0, massage: 1 },
+    koramangala: { physio: 3, coach: 1, scientist: 0, massage: 1 },
+    indiranagar: { physio: 2, coach: 1, scientist: 0, massage: 0 },
+    ulsoor: { physio: 2, coach: 1, scientist: 0, massage: 0 },
     'new-bel-road': { physio: 2, coach: 0, scientist: 0, massage: 0 },
     whitefield: { physio: 2, coach: 0, scientist: 0, massage: 0 },
   };

@@ -51,7 +51,7 @@ export function stageOf(value: string | undefined): LeadStage | null {
 }
 
 /** The periods the board can show, in days. The first is the one shown when none is chosen. */
-export const PERIODS = [14, 30, 90] as const;
+export const PERIODS = [14, 30, 60] as const;
 export type Period = (typeof PERIODS)[number];
 
 export function periodOf(value: string | undefined): Period {

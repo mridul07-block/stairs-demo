@@ -125,7 +125,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         <section className="panel">
           <p className="note">
             No leads in the last {days} days{branch ? ` at ${branch.name}` : ''}.
-            {days < 90 ? ' Try a longer period.' : ''}
+            {days < Math.max(...PERIODS) ? ' Try a longer period.' : ''}
           </p>
         </section>
       ) : (

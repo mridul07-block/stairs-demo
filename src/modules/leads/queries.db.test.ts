@@ -92,7 +92,7 @@ describe.skipIf(!local)('leads, against the database', () => {
   });
 
   describe('the board', () => {
-    it.each([14, 30, 90])(
+    it.each([14, 30, 60])(
       'counts each column for %i days the way a plain query does',
       async (days) => {
         for (const branchId of [kora, whitefield, null]) {
@@ -117,14 +117,14 @@ describe.skipIf(!local)('leads, against the database', () => {
     });
 
     it('shows the newest few cards of a column, and more when asked', async () => {
-      const board = await leadBoard(db, owner, { branchId: kora }, { days: 90 }, now);
+      const board = await leadBoard(db, owner, { branchId: kora }, { days: 60 }, now);
       for (const column of board.columns) {
         expect(column.cards).toHaveLength(Math.min(column.count, COLUMN_CAP));
         const times = column.cards.map((card) => card.firstMessageAt.getTime());
         expect(times).toEqual([...times].sort((a, b) => b - a));
         expect(column.cards.every((card) => card.stage === column.stage)).toBe(true);
       }
-      const more = await leadBoard(db, owner, { branchId: kora }, { days: 90, more: 'lost' }, now);
+      const more = await leadBoard(db, owner, { branchId: kora }, { days: 60, more: 'lost' }, now);
       const lost = more.columns.find((column) => column.stage === 'lost');
       expect(lost?.cards).toHaveLength(Math.min(lost?.count ?? 0, COLUMN_CAP_MORE));
       expect(
@@ -133,7 +133,7 @@ describe.skipIf(!local)('leads, against the database', () => {
     });
 
     it('names the ad on a card that came from an ad, and on no other', async () => {
-      const board = await leadBoard(db, owner, { branchId: null }, { days: 90, more: 'lost' }, now);
+      const board = await leadBoard(db, owner, { branchId: null }, { days: 60, more: 'lost' }, now);
       const cards = board.columns.flatMap((column) => column.cards);
       const fromAd = cards.filter((card) => card.source === 'meta_ad');
       expect(fromAd.length).toBeGreaterThan(0);
@@ -212,7 +212,7 @@ describe.skipIf(!local)('leads, against the database', () => {
         db,
         owner,
         { branchId: null },
-        { days: 90, more: 'qualified' },
+        { days: 60, more: 'qualified' },
         now,
       );
       const cards = board.columns.flatMap((column) => column.cards);
@@ -239,7 +239,7 @@ describe.skipIf(!local)('leads, against the database', () => {
     });
 
     it('puts every lead of the period in exactly one reply group, or in "not answered"', async () => {
-      for (const days of [14, 90]) {
+      for (const days of [14, 60]) {
         const speed = await replySpeed(db, owner, { branchId: kora }, { days }, now);
         const board = await leadBoard(db, owner, { branchId: kora }, { days }, now);
         const grouped = REPLY_BUCKETS.reduce((sum, key) => sum + speed[key], 0);
@@ -249,11 +249,11 @@ describe.skipIf(!local)('leads, against the database', () => {
     });
 
     it('times replies from the messages, and from the lead where a chat holds none', async () => {
-      const speed = await replySpeed(db, owner, { branchId: null }, { days: 90 }, now);
+      const speed = await replySpeed(db, owner, { branchId: null }, { days: 60 }, now);
       // The same, a plainer way: every lead with its two times, then the chats laid over them.
       const leads = await db.execute<{ id: string; asked: string; replied: string | null }>(sql`
         select id, first_message_at as asked, first_reply_at as replied from lead
-         where first_message_at >= ${since(90)}`);
+         where first_message_at >= ${since(60)}`);
       const chats = await db.execute<{ lead_id: string; direction: string; at: string }>(sql`
         select c.lead_id, m.direction, m.created_at as at
           from message m join conversation c on c.id = m.conversation_id
@@ -330,7 +330,7 @@ describe.skipIf(!local)('leads, against the database', () => {
         db,
         marketing,
         { branchId: null },
-        { days: 90, more: 'qualified' },
+        { days: 60, more: 'qualified' },
         now,
       );
       const cards = board.columns.flatMap((column) => column.cards);
@@ -339,7 +339,7 @@ describe.skipIf(!local)('leads, against the database', () => {
         expect(Object.keys(card).sort()).toEqual(['adName', 'id', 'name', 'source', 'stage']);
       }
       // Same counts as everyone else: marketing sees fewer facts, not fewer leads.
-      const full = await leadBoard(db, owner, { branchId: null }, { days: 90 }, now);
+      const full = await leadBoard(db, owner, { branchId: null }, { days: 60 }, now);
       expect(board.columns.map((column) => column.count)).toEqual(
         full.columns.map((column) => column.count),
       );

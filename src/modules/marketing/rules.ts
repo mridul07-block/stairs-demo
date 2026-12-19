@@ -8,7 +8,7 @@ import { rupees } from '@/lib/money';
 
 // ---- The period: whole days in India, ending today ----
 
-export const PERIODS = [7, 30, 90] as const;
+export const PERIODS = [7, 30, 60] as const;
 export type Period = (typeof PERIODS)[number];
 export const DEFAULT_PERIOD: Period = 30;
 
