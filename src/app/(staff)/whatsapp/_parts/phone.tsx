@@ -1,11 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import type { Outgoing, PhoneChat, PhoneMessage } from '@/modules/messaging';
 import { phoneFormAction, phoneSendAction } from '@/modules/messaging/actions';
 import { Face } from '@/ui/face';
 import { Icon } from '@/ui/icon';
+import { WaText } from '@/ui/wa-text';
 import { FormScreen, type FormStep } from './form';
 
 type Said = { type: 'text'; text: string } | { type: 'button' | 'list'; id: string; title: string };
@@ -19,18 +20,6 @@ function clockOf(at: string): string {
 }
 
 /** The words of a message, with any web address in them made into a link, as a phone does. */
-function linked(words: string): ReactNode[] {
-  return words.split(/(https?:\/\/\S+)/).map((part, index) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={index} className="wp-link" href={part} target="_blank" rel="noopener noreferrer">
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
-}
-
 /** What sits under one of our messages: its buttons, its list, its form button or its map pin. */
 function Extras({
   sent,
@@ -147,7 +136,9 @@ function Bubble({
       {sent?.kind === 'location' ? null : (
         <p className="wp-bubble">
           {caption ? <small className="wp-caption">{caption}</small> : null}
-          <span>{linked(sent && 'body' in sent ? sent.body : message.body)}</span>
+          <span>
+            <WaText text={sent && 'body' in sent ? sent.body : message.body} linkClass="wp-link" />
+          </span>
           <time dateTime={message.at}>{clockOf(message.at)}</time>
         </p>
       )}

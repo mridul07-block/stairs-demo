@@ -29,6 +29,7 @@ import {
 import { ActButton } from '@/ui/act';
 import { Sheet } from '@/ui/sheet';
 import { LostForm } from './lost-form';
+import { WaText } from '@/ui/wa-text';
 import { ReplyBox } from './reply-box';
 
 /** The dot beside the stage. The word is always there too. */
@@ -75,7 +76,9 @@ function Message({
           {relativeDay(istDay(message.at), today)}, {clock(message.at)}
         </span>
       </span>
-      <p>{message.body}</p>
+      <p>
+        <WaText text={message.body} />
+      </p>
       {message.error ? <span className="lead-msg-error">Not sent: {message.error}</span> : null}
     </li>
   );
