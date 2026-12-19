@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { appDb } from '@/db';
 import { istDay } from '@/lib/ist';
 import { one, type SearchParams } from '@/lib/params';
-import { requireAction } from '@/modules/access';
+import { can, requireUser, ROLE_LABEL } from '@/modules/access';
+import { signOut, stopViewingAsForDemo } from '@/modules/access/actions';
 import { isPhoneId, phoneLateVisit, phoneStory } from '@/modules/messaging';
 import { currentBranch } from '@/modules/org';
 import { Showcase } from './_parts/showcase';
@@ -18,7 +19,40 @@ export const dynamic = 'force-dynamic';
  * the test phone side by side. For the owner's login only, as "View as" is.
  */
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const user = await requireAction('view_as.use');
+  const user = await requireUser();
+  // The owner's real role decides, not the role being viewed: the showcase shows owner screens.
+  if (!can(user.actor.role, 'view_as.use')) {
+    return (
+      <main className="demo-gate">
+        <section className="panel">
+          <h1>The demo opens with the owner’s login</h1>
+          <p>
+            You are signed in as {user.actor.fullName}, {ROLE_LABEL[user.actor.role].toLowerCase()}.
+            Sign out, then sign in as <strong>owner@stairs.test</strong>.
+          </p>
+          <form action={signOut}>
+            <button className="btn">Sign out</button>
+          </form>
+        </section>
+      </main>
+    );
+  }
+  if (user.viewingAs) {
+    return (
+      <main className="demo-gate">
+        <section className="panel">
+          <h1>You are seeing the app as {user.staff.fullName}</h1>
+          <p>
+            The demo shows the owner’s screens. Go back to your own view and the demo opens straight
+            away.
+          </p>
+          <form action={stopViewingAsForDemo}>
+            <button className="btn">Back to my view and open the demo</button>
+          </form>
+        </section>
+      </main>
+    );
+  }
   const params = await searchParams;
   const db = appDb();
   const asked = Number(one(params.scene) ?? '0');

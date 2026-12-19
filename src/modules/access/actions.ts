@@ -79,6 +79,12 @@ export async function viewAs(staffId: string): Promise<void> {
   redirect(homePath(target.role));
 }
 
+/** Back to the owner's own view, then on to the demo showcase, which shows the owner's screens. */
+export async function stopViewingAsForDemo(): Promise<void> {
+  (await cookies()).delete(VIEW_AS_COOKIE);
+  redirect('/demo');
+}
+
 export async function stopViewingAs(): Promise<void> {
   const user = await currentUser();
   (await cookies()).delete(VIEW_AS_COOKIE);
