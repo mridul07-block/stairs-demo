@@ -1,13 +1,12 @@
 import type { NextConfig } from 'next';
 
 /**
- * No page is ever shown inside another site's frame. On this PC only, the app may frame itself,
- * so several screen widths can be checked side by side in one browser tab.
+ * No page is ever shown inside another site's frame. The app may frame its own pages: the demo
+ * showcase (/demo) puts the real screens and the test phone side by side.
  */
-const local = process.env.NODE_ENV === 'development';
 const frameHeaders = [
-  { key: 'X-Frame-Options', value: local ? 'SAMEORIGIN' : 'DENY' },
-  { key: 'Content-Security-Policy', value: `frame-ancestors ${local ? "'self'" : "'none'"}` },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
 ];
 
 const nextConfig: NextConfig = {

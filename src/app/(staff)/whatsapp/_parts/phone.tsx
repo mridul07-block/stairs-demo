@@ -115,12 +115,14 @@ function Bubble({
   busy,
   onSay,
   onForm,
+  linksHere,
 }: {
   message: PhoneMessage;
   live: boolean;
   busy: boolean;
   onSay: (said: Said) => void;
   onForm: (token: string) => void;
+  linksHere: boolean;
 }) {
   const mine = message.direction === 'in';
   const sent = message.sent;
@@ -137,7 +139,11 @@ function Bubble({
         <p className="wp-bubble">
           {caption ? <small className="wp-caption">{caption}</small> : null}
           <span>
-            <WaText text={sent && 'body' in sent ? sent.body : message.body} linkClass="wp-link" />
+            <WaText
+              text={sent && 'body' in sent ? sent.body : message.body}
+              linkClass="wp-link"
+              sameFrame={linksHere}
+            />
           </span>
           <time dateTime={message.at}>{clockOf(message.at)}</time>
         </p>
@@ -151,7 +157,16 @@ function Bubble({
  * The test phone: a stand-in for one person's WhatsApp. Typing and pressing here goes through the
  * same code a real message does, and nothing leaves this app.
  */
-export function Phone({ chat, firstWords }: { chat: PhoneChat; firstWords: string }) {
+export function Phone({
+  chat,
+  firstWords,
+  linksHere = false,
+}: {
+  chat: PhoneChat;
+  firstWords: string;
+  /** In the demo showcase a link opens inside the phone, as it would on a real one. */
+  linksHere?: boolean;
+}) {
   const router = useRouter();
   const [draft, setDraft] = useState(firstWords);
   const [problem, setProblem] = useState('');
@@ -245,6 +260,7 @@ export function Phone({ chat, firstWords }: { chat: PhoneChat; firstWords: strin
             onForm={(token) => {
               exchange(token, 'INIT', undefined, {});
             }}
+            linksHere={linksHere}
           />
         ))}
         {busy && !form ? <li className="wp-typing">…</li> : null}

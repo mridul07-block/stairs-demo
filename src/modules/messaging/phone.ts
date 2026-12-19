@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
-import { and, asc, desc, eq, gt, isNotNull, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNotNull, lt, ne } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { ad, appointment, client, conversation, flowSession, message } from '@/db/schema';
 import { istDay } from '@/lib/ist';
@@ -149,14 +149,19 @@ export async function phoneLateVisit(
   user: CurrentUser,
   branchId: string,
   now = new Date(),
-): Promise<{ clientId: string; clientName: string; startsAt: Date } | null> {
+): Promise<{ clientId: string; clientName: string; startsAt: Date; visitId: string } | null> {
   assertCan(user, 'leads.work');
   const settings = await loadSettings(db);
   const from = new Date(now.getTime() + 60 * 60_000);
   const until = new Date(now.getTime() + settings['cancel.notice_hours'] * 3_600_000);
   if (until <= from) return null;
   const [row] = await db
-    .select({ clientId: client.id, clientName: client.fullName, startsAt: appointment.startsAt })
+    .select({
+      clientId: client.id,
+      clientName: client.fullName,
+      startsAt: appointment.startsAt,
+      visitId: appointment.id,
+    })
     .from(appointment)
     .innerJoin(client, eq(client.id, appointment.clientId))
     .where(
@@ -171,6 +176,50 @@ export async function phoneLateVisit(
     .orderBy(asc(appointment.startsAt))
     .limit(1);
   return row ?? null;
+}
+
+export interface PhoneStory {
+  clientId: string | null;
+  leadId: string | null;
+  clientName: string | null;
+  /** Their latest visit that is not cancelled, once they have booked one. */
+  visit: { id: string; day: string } | null;
+}
+
+/**
+ * Where one test phone's person has got to: lead, client, and their latest visit. The demo
+ * showcase follows one person through every scene with this.
+ */
+export async function phoneStory(
+  db: Db,
+  user: CurrentUser,
+  as: string,
+): Promise<PhoneStory | null> {
+  if (!isPhoneId(as)) return null;
+  await assertPhoneReach(db, user, as);
+  const [chat] = await db
+    .select({ clientId: conversation.clientId, leadId: conversation.leadId })
+    .from(conversation)
+    .where(eq(conversation.waUserId, as))
+    .limit(1);
+  if (!chat) return { clientId: null, leadId: null, clientName: null, visit: null };
+  if (!chat.clientId) return { ...chat, clientName: null, visit: null };
+  const [person] = await db
+    .select({ fullName: client.fullName })
+    .from(client)
+    .where(eq(client.id, chat.clientId))
+    .limit(1);
+  const [latest] = await db
+    .select({ id: appointment.id, startsAt: appointment.startsAt })
+    .from(appointment)
+    .where(and(eq(appointment.clientId, chat.clientId), ne(appointment.status, 'cancelled')))
+    .orderBy(desc(appointment.createdAt))
+    .limit(1);
+  return {
+    ...chat,
+    clientName: person?.fullName ?? null,
+    visit: latest ? { id: latest.id, day: istDay(latest.startsAt) } : null,
+  };
 }
 
 /** Opens the test phone as an existing client. Their chat is made the first time. */

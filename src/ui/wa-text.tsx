@@ -7,7 +7,16 @@ const PIECE = /(https?:\/\/\S+)|\*([^*\n]+)\*|_([^_\n]+)_/g;
  * A WhatsApp message as the person sees it on their phone: *bold* and _italic_ drawn, links
  * clickable. Everything else is plain text; nothing is read as HTML.
  */
-export function WaText({ text, linkClass }: { text: string; linkClass?: string }) {
+export function WaText({
+  text,
+  linkClass,
+  sameFrame = false,
+}: {
+  text: string;
+  linkClass?: string;
+  /** Open links in the same frame (the demo showcase's phone) instead of a new tab. */
+  sameFrame?: boolean;
+}) {
   const out: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(PIECE)) {
@@ -16,7 +25,13 @@ export function WaText({ text, linkClass }: { text: string; linkClass?: string }
     const [whole, link, bold, italic] = match;
     if (link) {
       out.push(
-        <a key={at} className={linkClass} href={link} target="_blank" rel="noopener noreferrer">
+        <a
+          key={at}
+          className={linkClass}
+          href={link}
+          target={sameFrame ? '_self' : '_blank'}
+          rel="noopener noreferrer"
+        >
           {link}
         </a>,
       );

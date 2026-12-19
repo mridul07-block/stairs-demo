@@ -93,6 +93,8 @@ export {
   newPhoneId,
   phoneAds,
   phoneLateVisit,
+  phoneStory,
+  type PhoneStory,
   phoneChat,
   phoneName,
   SEND_NOW,
