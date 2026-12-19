@@ -162,3 +162,168 @@ connected, in case the network fails in the room.
   data.
 - **Do not** rebuild the sample data during the meeting: it takes a minute and signs nobody out, but
   everything on screen changes.
+
+## The demo page (/demo): what to press and say
+
+Only for you: none of this shows on the demo page itself, which the client sees too.
+
+### 0. One system for all five STAIRS branches
+
+Press:
+
+- Press “Start the story” when you are ready.
+
+Say:
+
+- Ask: when someone messages you at 10 pm after seeing your ad, who answers?
+- Ask: can a client buy one package with physio, massage and strength, and see what is left?
+- Ask: when someone cancels an hour before, is the fee collected, or does it become an argument?
+- Say: let me show you one client’s journey, from the ad to the payment, then your own screen.
+
+### 1. A new client books at 10:40 pm, on her own
+
+Press:
+
+- On the phone, press send. The message from the ad is already typed.
+- Press “Book a visit”. Physiotherapy is already picked, because that is what the ad was for.
+- Type a name, Continue, pick a time, Continue, Continue, then “Confirm booking”.
+
+Say:
+
+- The assistant answers in seconds, names the ad she came from, and books her.
+- The price and the late-change rule are shown before she confirms.
+- No health questions in the chat: those go in a private form, as Meta’s rules ask.
+
+### 2. Her visit is already on the calendar
+
+Press:
+
+- The visit is open on the right: marked “New on WhatsApp”, with the price to collect.
+
+Say:
+
+- The front desk sees every WhatsApp booking the moment it is made.
+
+### 3. She fills in the health form on her phone
+
+Press:
+
+- On the phone, tap the 📝 form link. Tap the knee, pick a few answers, tick the agreement, send.
+- On the calendar, press “Check in”. The panel now says “Filled in. The physio can read it.”
+- Press “Open … page” and scroll to Care: her answers and the body picture.
+
+Say:
+
+- The front desk sees only that the form is in, never what it says.
+- Marketing can never open health answers at all. Each role sees only its part.
+
+### 4. She buys a package: one payment, five services
+
+Press:
+
+- Press “Sell a package”, choose “Fit2Run all-inclusive, 3 months”: ₹45,000, added up by itself.
+- Choose UPI and sell. “Sessions left” shows five bars with one end date.
+- Scroll to “Session history”: every session bought, booked and used is a line.
+
+Say:
+
+- If a client ever says “I had six sessions left”, you show them line by line.
+- Lines are never changed, only added, so the count can always be explained.
+
+### 5. WhatsApp keeps her coming back
+
+Press:
+
+- Under the phone, press each button: Visit reminder, Few sessions left, Package ends soon, We miss you.
+
+Say:
+
+- Normally these go out on their own: the day before a visit, when two sessions are left, before a package ends, and when someone stops coming.
+- Each one brings back money that would otherwise be forgotten.
+
+### 6. A client changes a visit at the last minute
+
+Press:
+
+- On the phone (another client, with a visit today), type “Hi” and send.
+- Press “Change or cancel”, open the form, keep “Move it to another time”, pick a time, Continue.
+- Read the last screen aloud: a late fee of ₹600 applies. Then move the visit.
+
+Say:
+
+- The ₹600, the 24 hours, and ₹1,200 for the senior consultant are your settings. You change them yourself.
+
+### 7. Questions answered, and a person when needed
+
+Press:
+
+- On the phone, type “What are your prices?” and send. Then “Where are your branches?”.
+- Then type “I want to talk to someone”. The chat passes to the front desk and the assistant goes quiet.
+
+Say:
+
+- It never invents an answer: prices, branches and hours come from your settings.
+- Words like “chest pain” get an emergency reply at once and alert your team.
+
+### 8. The owner’s morning: the whole business on one screen
+
+Press:
+
+- Today across all five branches, moving while you talk.
+- “Needs your attention”: packages ending, packages gone quiet, fees not collected, leads waiting. Press one “See the list”.
+- Scroll: this month against last month, where the money comes from, which hours are full.
+
+Say:
+
+- Every amount opens into names, so someone can act on it today.
+
+### 9. Which branch needs help
+
+Press:
+
+- Show how full each branch is, where there is room, and the “Next 4 weeks” sliders.
+
+Say:
+
+- The suggestions come in order: move staff, run ads, then hire.
+
+### 10. Which ads bring paying clients
+
+Press:
+
+- Show the funnel and the cost per paying client for each ad.
+
+Say:
+
+- Today you see messages; here you see which ad actually brings money.
+
+### 11. At 8 pm, the day arrives on the owner’s WhatsApp
+
+Press:
+
+- Under the phone, press “Evening summary”.
+
+Say:
+
+- Visits done, missed, money collected, new enquiries and tomorrow, in one message.
+
+### 12. Every WhatsApp message, and when it goes
+
+Press:
+
+- Go down the list if they ask what else the assistant sends.
+
+Say:
+
+- All of these are sent by the system itself, at the right moment.
+
+### 13. What changes for STAIRS
+
+Press:
+
+- Go through the five answers, then suggest the first step.
+
+Say:
+
+- Be honest: bookings, the wallet, the fee rule and the WhatsApp chat really work today.
+- The ad figures and history become real once your accounts are connected.

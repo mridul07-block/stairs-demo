@@ -155,11 +155,8 @@ function CloseCard() {
 function Waiting({ scene }: { scene: Scene }) {
   return (
     <div className="demo-card demo-waiting">
-      <h2>{scene.waitFor === 'visit' ? 'No visit booked yet' : 'Not a client yet'}</h2>
-      <p className="demo-lead">
-        Go back to “Books at night” and book a visit on the phone first. This scene then opens on
-        that visit.
-      </p>
+      <h2>{scene.waitFor === 'visit' ? 'Waiting for a booking' : 'Waiting for a new client'}</h2>
+      <p className="demo-lead">This part of the story follows the booking made on WhatsApp.</p>
     </div>
   );
 }
@@ -171,7 +168,6 @@ function Waiting({ scene }: { scene: Scene }) {
 export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
   const router = useRouter();
   const scene = SCENES[index] ?? SCENES[0];
-  const [notes, setNotes] = useState(true);
   const [busy, startTransition] = useTransition();
   const [phones, setPhones] = useState<{ late?: string; owner?: string }>({});
   const [phoneTurn, setPhoneTurn] = useState(0);
@@ -258,7 +254,7 @@ export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
     main = <Scaled src={screen} width={SCREEN_WIDTH} title={scene.title} frameKey={screen} />;
 
   return (
-    <div className={notes ? 'demo' : 'demo no-notes'}>
+    <div className="demo">
       <nav className="demo-rail" aria-label="Scenes">
         <p className="demo-brand">STAIRS demo</p>
         <ol>
@@ -278,16 +274,6 @@ export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
             </li>
           ))}
         </ol>
-        <label className="demo-toggle">
-          <input
-            type="checkbox"
-            checked={notes}
-            onChange={(event) => {
-              setNotes(event.target.checked);
-            }}
-          />
-          Presenter notes
-        </label>
         <a className="link demo-exit" href="/home">
           Leave the demo
         </a>
@@ -302,26 +288,6 @@ export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
           <p className="demo-notice">{scene.notice}</p>
         </header>
         <div className="demo-main">{main}</div>
-        {notes && (scene.steps.length > 0 || scene.lines.length > 0) ? (
-          <aside className="demo-notes" aria-label="Presenter notes">
-            <div>
-              <h2>Press</h2>
-              <ol>
-                {scene.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-            <div>
-              <h2>Say</h2>
-              <ul>
-                {scene.lines.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        ) : null}
         <footer className="demo-foot">
           <button
             type="button"
