@@ -8,41 +8,49 @@ button or label to look for, not the person.
 
 ## Before the meeting
 
-1. **Rebuild the sample clinic** so "today" is the meeting day: `pnpm demo:reset --target local`
-   (about half a minute).
-2. **Start the app:** `pnpm dev`, then open `http://127.0.0.1:3100` and sign in as the owner. The
-   logins are in `.secrets/demo-logins.md`.
-3. Leave the app running for a few minutes before you start. It plays the front desk's part by
-   itself, so the day on screen keeps moving.
+Use the online demo, <https://stairs-demo.vercel.app>. It needs nothing running on this PC.
+
+1. **The evening before or the morning of the meeting, rebuild the sample clinic** so "today" is
+   the meeting day: `pnpm hosted:reset` (about a minute). Everything clicked in earlier rehearsals is
+   wiped.
+2. **Sign in as the owner** (`owner@stairs.test`). All six logins share one password, written at the
+   top of `.secrets/demo-logins-hosted.md`.
+3. Leave the site open for a few minutes before you start. It plays the front desk's part by itself,
+   so the day on screen keeps moving.
 4. Top bar: pick **Koramangala**. If the room is large, zoom the browser (Ctrl +).
 5. Open two browser tabs: **Calendar** in one, **Leads → WhatsApp test phone** in the other.
-6. Close other heavy programs on this PC. In rehearsal, a test run from another project made every
-   screen take five seconds; without it they open in about half a second.
+6. **Backup:** the same demo runs on this PC (`pnpm db:start`, `pnpm demo:reset --target local`,
+   `pnpm dev`, then `http://127.0.0.1:3100`, same emails, password in `.secrets/demo-logins.md`).
+   Docker Desktop must be running first.
 
 Say this once, early: _"Branches, services and prices are yours, from your website. Every person
 and every figure is sample data. It says so in the corner of every screen."_
 
-## Scene 1. A lead at 10:40 pm (about 3 minutes)
+## Scene 1. A lead at 10:40 pm (about 2 minutes)
 
 _What they should feel: "We would have missed her."_
 
 1. Tab 2, **WhatsApp test phone**. Under **Someone new**, press **Tapped the ad "Knee pain when you
    run?"**.
-2. The message is already typed. Press the red send button.
-3. The assistant asks four short things: what she wants, which branch, how soon, been before. Tap
-   **Physiotherapy**, **Koramangala**, **This week**, **No, first time**.
-4. Tap **Book a visit**. Type a name (the story uses "Ananya Rao"), **Continue**, pick a time
-   today, **Continue**, **Continue**, **Confirm booking**.
+2. The message is already typed. Press the send button.
+3. The assistant answers at once: it greets her by name, thanks her for her interest in the ad, says
+   what it can do, and offers **Book a visit**. No questions first.
+4. Tap **Book a visit**. **Physiotherapy** is already picked, because that is what the ad was for.
+   Type a name (the story uses "Ananya Rao"; the name is required), **Continue**, pick a time,
+   **Continue**, **Continue**. The last screen shows the price and the late-change rule before she
+   agrees. **Confirm booking**.
 
-The assistant confirms with the address and a map link, and sends her the private link to the
-short form.
+The assistant confirms (✅ the visit, 📅 when, 📍 the branch, 💳 the price), sends a map pin, and sends
+her the private link to the short health form.
 
 Say: _"Nobody at the desk did anything. No symptom questions in the chat either: health answers
 go in a private form, which is what Meta's rules ask for."_
 
-**With a real WhatsApp number connected**, the owner does this on their own phone instead: they
-scan the ad's QR code and the same steps arrive in their WhatsApp. Until then the test phone runs
-the very same steps inside the app and sends nothing to anyone.
+**On real WhatsApp** (optional, and more impressive): the owner, or you, writes "Hi" to the test
+number **+1 555 171 0876** from a phone on the allowed list (yours, +91 72476 12314, or the
+VelyxLabs WhatsApp, +91 70028 86890). The same welcome and form arrive in WhatsApp. While Meta
+still treats the form as a draft, the form's own message shows Meta's line "This is a test
+message to try your flow"; the welcome before it is ours. Only 5 phones can be on the list.
 
 ## Scene 2. It is on the calendar (30 seconds)
 
@@ -69,8 +77,8 @@ _"No paper."_
 Say: _"The front desk sees that the form is in, never what it says. Marketing can never open
 health answers at all."_
 
-**Show QR** is the same form for the client's own phone. It works once the demo is online; on
-this PC a phone cannot reach the address, so use the tablet button.
+**Show QR** is the same form for the client's own phone: on the online demo, anyone can scan it
+with their phone camera and fill it in there.
 
 ## Scene 4. She buys Fit2Run (about 2 minutes)
 
@@ -133,10 +141,24 @@ Say: _"This reaches your phone at 8 pm every day. You do not have to open anythi
 
 | What happens | What to do |
 |---|---|
-| The page will not open | Check the window where `pnpm dev` runs is still open. Start it again |
+| The online site will not open | Use the backup on this PC (step 6 above), or check the internet |
+| The page on this PC will not open | Start Docker Desktop, then `pnpm db:start` and `pnpm dev` |
 | No client is labelled "changing it now shows the fee" | Rebuild the sample data (step 1 above). It picks a visit that is less than 24 hours away |
-| You want a clean start between two meetings | Rebuild the sample data. Everything you clicked is wiped and the story starts again |
+| You want a clean start between two meetings | `pnpm hosted:reset`. Everything you clicked is wiped and the story starts again |
 | The projector cuts off the side of the screen | Every screen also fits a phone: make the browser window narrower |
 
 A recorded video of scene 1 is worth having in your pocket once the real WhatsApp number is
 connected, in case the network fails in the room.
+
+## Do and do not
+
+- **Do** say early that every person and figure is sample data; only branches, services and prices
+  come from their website.
+- **Do** let the owner hold the phone for scene 1 if real WhatsApp is ready; it is the moment they
+  remember.
+- **Do not** promise that ads figures, history or reminders are live: they need STAIRS' own Meta ad
+  account, WhatsApp number and a payment method on it.
+- **Do not** type real client names or numbers into the demo; it is a public website with sample
+  data.
+- **Do not** rebuild the sample data during the meeting: it takes a minute and signs nobody out, but
+  everything on screen changes.
