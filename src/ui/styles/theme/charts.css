@@ -28,7 +28,7 @@
   dominant-baseline: central;
   pointer-events: none;
 }
-.picked .slice:not(.on) path {
+.ring-picked .slice:not(.on) path {
   opacity: 0.32;
 }
 .ring-mid {

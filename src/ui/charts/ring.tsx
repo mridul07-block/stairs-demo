@@ -72,7 +72,7 @@ export function Ring({ parts, label, total, inner = 62 }: RingProps) {
   });
 
   return (
-    <div className={on === null ? 'ring' : 'ring picked'} ref={box}>
+    <div className={on === null ? 'ring' : 'ring ring-picked'} ref={box}>
       <div className="ring-plot">
         <svg
           viewBox="0 0 200 200"
