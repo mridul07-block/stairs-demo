@@ -11,8 +11,10 @@ import {
   STATE_LABEL,
   type ClientFilter,
   type ClientRow,
+  type ClientState,
 } from '@/modules/clients';
 import { branchesFor, currentBranch } from '@/modules/org';
+import { ChartPanel, Columns, HUE, Meter, Ring, whole } from '@/ui/charts';
 import { Face } from '@/ui/face';
 import { Icon } from '@/ui/icon';
 import { PageHead } from '@/ui/page-head';
@@ -38,6 +40,21 @@ const EMPTY: Record<ClientFilter, string> = {
 };
 
 const SHOWN = 60;
+
+/** The ring's own words: "First visit" there means never come, booked or not. */
+const RING_LABEL: Record<ClientState, string> = { ...STATE_LABEL, new: 'Not come yet' };
+
+/** The states in the order the ring draws them, with their colour and the filter they open. */
+const STATE_PARTS: { state: ClientState; color: string; show?: ClientFilter }[] = [
+  { state: 'ok', color: HUE.run },
+  { state: 'ending', color: HUE.mas, show: 'ending' },
+  { state: 'quiet', color: HUE.phy, show: 'quiet' },
+  { state: 'new', color: HUE.str },
+  { state: 'none', color: HUE.grey },
+];
+
+/** The filters worth a call, as columns. */
+const CALL_FIRST: ClientFilter[] = ['quiet', 'ending', 'owing', 'new'];
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireAction('clients.view');
@@ -82,6 +99,46 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : null
         }
       />
+      {list.counts.all > 0 ? (
+        <div className="row even">
+          <ChartPanel
+            title="Where do clients stand?"
+            note={`All ${whole(list.counts.all)} clients at ${branch.name}. Click a part to see who.`}
+            table={[
+              ['State', 'Clients'],
+              ...STATE_PARTS.map((part) => [RING_LABEL[part.state], list.states[part.state]]),
+            ]}
+          >
+            <Ring
+              label="Clients by state"
+              parts={STATE_PARTS.map((part) => ({
+                name: RING_LABEL[part.state],
+                value: list.states[part.state],
+                color: part.color,
+                href: hrefWith(path, params, { show: part.show ?? null, add: null }),
+              }))}
+              total={{ value: whole(list.counts.all), note: 'clients' }}
+            />
+          </ChartPanel>
+          <ChartPanel
+            title="Who to call first"
+            note="Each column opens the list of those clients"
+            table={[
+              ['Who', 'Clients'],
+              ...CALL_FIRST.map((item) => [FILTER_LABEL[item], list.counts[item]]),
+            ]}
+          >
+            <Columns
+              items={CALL_FIRST.map((item) => ({
+                name: FILTER_LABEL[item],
+                value: list.counts[item],
+                tone: item === 'quiet' || item === 'ending' ? ('high' as const) : undefined,
+                href: hrefWith(path, params, { show: item, add: null }),
+              }))}
+            />
+          </ChartPanel>
+        </div>
+      ) : null}
       <div className="list-tools">
         <div className="chips" role="group" aria-label="Show">
           {CLIENT_FILTERS.map((item) => (
@@ -152,7 +209,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                       <span>Last day {dateLabel(row.expiresOn, today)}</span>
                     ) : null}
                   </td>
-                  <td data-label="Sessions left">{sessions(row)}</td>
+                  <td data-label="Sessions left">
+                    {sessions(row)}
+                    <Meter
+                      value={row.left}
+                      total={row.total}
+                      label={`${String(row.left)} of ${String(row.total)} sessions left`}
+                      tone={row.state === 'ending' || row.left <= 2 ? 'warn' : 'run'}
+                    />
+                  </td>
                   <td data-label="Next visit">
                     {next(row)}
                     {row.state === 'quiet' && row.lastVisit ? (

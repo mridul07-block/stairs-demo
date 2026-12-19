@@ -5,9 +5,11 @@ import { istDay, longDay } from '@/lib/ist';
 import { hrefWith, one, type SearchParams } from '@/lib/params';
 import { can, requireAction } from '@/modules/access';
 import { currentBranch } from '@/modules/org';
-import { dayBoard, type BoardVisit, type Shown } from '@/modules/scheduling';
+import { dayBoard, SHOWN, type BoardVisit, type Shown, type Tone } from '@/modules/scheduling';
+import { ChartPanel, DayStrip, HUE, Ring, ServiceKey } from '@/ui/charts';
 import { Icon } from '@/ui/icon';
 import { LiveRefresh } from '@/ui/live-refresh';
+import { Hero } from '@/ui/hero';
 import { PageHead } from '@/ui/page-head';
 import { BookSheet } from '../_visits/book-sheet';
 import { VisitRow } from '../_visits/visit-row';
@@ -24,6 +26,13 @@ const PARTS: { title: string; shown: Shown[]; empty?: string }[] = [
   },
   { title: 'Finished', shown: ['done', 'noshow'] },
 ];
+
+const TONE_NAME: Record<Tone, string> = {
+  phy: 'Physiotherapy',
+  str: 'Strength',
+  mas: 'Massage',
+  run: 'Running',
+};
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireAction('today.view');
@@ -74,11 +83,61 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       </section>
     );
 
+  const count = (...shown: string[]) =>
+    visits.filter((visit) => shown.includes(visit.shown)).length;
+
+  const dayParts = [
+    { name: 'Finished', value: count('done', 'noshow'), color: HUE.ink },
+    { name: 'Here now', value: count('now', 'here'), color: HUE.run },
+    { name: 'Still to come', value: count('booked', 'fresh'), color: HUE.grey },
+    { name: 'Running late', value: count('late'), color: HUE.mas },
+    { name: 'Did not come', value: count('missed'), color: HUE.phy },
+  ];
+  const strip = board.people.map((person) => ({
+    name: person.name,
+    service: person.tone,
+    visits: person.visits
+      .filter((visit) => visit.shown !== 'missed')
+      .map((visit) => ({
+        id: visit.id,
+        at: visit.startMin / 60,
+        hours: (visit.endMin - visit.startMin) / 60,
+        client: visit.clientName,
+        status: SHOWN[visit.shown],
+        done: visit.shown === 'done' || visit.shown === 'noshow',
+        href: hrefWith(path, params, { visit: visit.id, book: null, move: null, ask: null }),
+      })),
+  }));
+  const tones = [...new Set(strip.map((row) => row.service))];
+
   return (
     <>
-      <PageHead
-        title="Today"
-        sub={`${branch.name}, ${longDay(today)}`}
+      <Hero
+        eyebrow={`${longDay(today)} · ${branch.name}`}
+        title={
+          <>
+            Today: <em>{count('now', 'here')} in now</em>, {count('booked', 'late', 'fresh')} still
+            to come.
+          </>
+        }
+        sub={`${visits.length} visits on the day at ${branch.name}.`}
+        stats={[
+          { label: 'Visits today', value: String(visits.length), dot: 'ink' },
+          { label: 'Here now', value: String(count('now', 'here')), dot: 'run' },
+          {
+            label: 'Running late',
+            value: String(count('late')),
+            trend: count('late') > 0 ? 'down' : undefined,
+            note: count('late') > 0 ? 'Call them or move the visit' : 'Everyone on time',
+            dot: 'mas',
+          },
+          {
+            label: 'Payments to collect',
+            value: String(toCollect.length),
+            note: toCollect.length > 0 ? 'Finished visits not yet paid' : 'Nothing to collect',
+            dot: 'phy',
+          },
+        ]}
         side={
           canBook ? (
             <Link
@@ -92,6 +151,36 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : null
         }
       />
+      {visits.length > 0 ? (
+        <div className="row first today-glance">
+          <section className="panel day">
+            <div className="panel-head">
+              <div>
+                <h2>The day at {branch.name}</h2>
+                <p>One line for each person. Click a visit to open it.</p>
+              </div>
+              <ServiceKey items={tones.map((tone) => ({ service: tone, name: TONE_NAME[tone] }))} />
+            </div>
+            <DayStrip
+              rows={strip}
+              from={board.fromHour}
+              to={board.toHour}
+              now={typeof board.nowMin === 'number' ? board.nowMin / 60 : undefined}
+            />
+          </section>
+          <ChartPanel
+            title="How the day is going"
+            note={`${String(visits.length)} visits booked today`}
+            table={[['Visits', 'How many'], ...dayParts.map((part) => [part.name, part.value])]}
+          >
+            <Ring
+              label="Visits today"
+              parts={dayParts}
+              total={{ value: String(count('done', 'noshow')), note: 'finished' }}
+            />
+          </ChartPanel>
+        </div>
+      ) : null}
       <div className="stack">
         {toCollect.length > 0 ? part('Finished, payment to collect', toCollect) : null}
         {PARTS.map((item) =>

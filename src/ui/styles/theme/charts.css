@@ -130,7 +130,7 @@
   stroke-width: 2;
 }
 .cursor {
-  fill: #2a6fdb;
+  fill: var(--brand);
   opacity: 0;
 }
 .cursor.on {
@@ -164,7 +164,7 @@
   background: var(--data-soft);
 }
 .line-key .k-b {
-  background: #2a6fdb;
+  background: var(--brand);
 }
 
 /* Columns */
@@ -189,7 +189,7 @@
 }
 .c i {
   width: min(62%, 3rem);
-  background: #8fa2b5;
+  background: #3a3833;
   border-radius: 3px 3px 0 0;
   transition: background 0.12s;
 }
@@ -200,7 +200,7 @@
   background: var(--data-high);
 }
 .c:hover i {
-  background: #2a6fdb;
+  background: var(--brand);
 }
 .c b {
   font-size: var(--t-md);
@@ -332,20 +332,20 @@
   position: relative;
 }
 .h1 {
-  background: #edf3fc;
+  background: #f6ebe4;
 }
 .h2 {
-  background: #c9dcf8;
+  background: #ecc9bb;
 }
 .h3 {
-  background: #93b8ee;
+  background: #dc937c;
 }
 .h4 {
-  background: #2a6fdb;
+  background: #c2452d;
   color: #fff;
 }
 .h5 {
-  background: #163f86;
+  background: #7e2a19;
   color: #fff;
 }
 .heat-key {
@@ -371,19 +371,19 @@
   display: block;
 }
 .funnel-chart path {
-  fill: #2a6fdb;
+  fill: #1b1a17;
 }
 .funnel-chart .f1 {
-  fill: #2565c9;
+  fill: #3a3833;
 }
 .funnel-chart .f2 {
-  fill: #2059b4;
+  fill: #4d4a43;
 }
 .funnel-chart .f3 {
-  fill: #1b4d9e;
+  fill: #67635a;
 }
 .funnel-chart .f4 {
-  fill: #163f86;
+  fill: #8a857a;
 }
 .funnel-chart path:hover {
   fill: var(--ink);
@@ -430,7 +430,7 @@
   flex-shrink: 1;
 }
 .p.b i {
-  background: #2a6fdb;
+  background: var(--brand);
 }
 .p em {
   font-style: normal;
@@ -593,5 +593,5 @@
 /* Running had no soft colour of its own in the design. */
 .strip-line .run,
 .key .run {
-  --c: #cdeee2;
+  --c: var(--run);
 }

@@ -22,7 +22,7 @@ import {
 } from '@/modules/marketing';
 import { getSettings } from '@/modules/settings';
 import { ChartPanel, Funnel, Pairs, whole, type ChartTable } from '@/ui/charts';
-import { PageHead } from '@/ui/page-head';
+import { Hero } from '@/ui/hero';
 
 export const metadata: Metadata = { title: 'Marketing' };
 
@@ -75,9 +75,36 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <>
-      <PageHead
-        title="Marketing"
-        sub={`What the ads cost and what they sold, ${dateLabel(period.from, period.to)} to ${dateLabel(period.to)}`}
+      <Hero
+        eyebrow={`${dateLabel(period.from, period.to)} to ${dateLabel(period.to)}`}
+        title={
+          anyAds ? (
+            <>
+              Marketing: <em>{countOf(funnel.paid, 'paying client')}</em> from{' '}
+              {rupees(funnel.spendPaise)} of ads.
+            </>
+          ) : (
+            <>Marketing</>
+          )
+        }
+        sub="What the ads cost and what they sold."
+        stats={
+          anyAds
+            ? [
+                { label: 'Spent on ads', value: rupees(funnel.spendPaise), dot: 'phy' },
+                { label: 'Chats from ads', value: whole(funnel.chats), dot: 'str' },
+                { label: 'Became paying clients', value: whole(funnel.paid), dot: 'run' },
+                {
+                  label: 'Cost of each new client',
+                  value:
+                    !paidStep || paidStep.eachPaise === null
+                      ? 'Nobody yet'
+                      : rupees(paidStep.eachPaise),
+                  dot: 'mas',
+                },
+              ]
+            : []
+        }
       />
       <div className="chips" role="group" aria-label="Period">
         {PERIODS.map((choice) => (

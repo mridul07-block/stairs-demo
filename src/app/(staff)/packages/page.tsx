@@ -16,7 +16,7 @@ import {
   type PackageRow,
   type PackageTab,
 } from '@/modules/packages';
-import { ChartPanel, Columns, HUE, KIND_HUE, Ring } from '@/ui/charts';
+import { ChartPanel, Columns, HUE, KIND_HUE, Meter, Ring } from '@/ui/charts';
 import { Face } from '@/ui/face';
 import { Icon } from '@/ui/icon';
 import { PageHead } from '@/ui/page-head';
@@ -350,6 +350,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                     {row.total > 0
                       ? `${String(row.left)} of ${String(row.total)}`
                       : 'A plan, no sessions'}
+                    <Meter
+                      value={row.left}
+                      total={row.total}
+                      label={`${String(row.left)} of ${String(row.total)} sessions left`}
+                      tone={row.left <= 2 ? 'warn' : 'run'}
+                    />
                     {row.booked > 0 ? <span>{row.booked} more booked</span> : null}
                   </td>
                   {lastTwo(row)}

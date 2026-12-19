@@ -7,6 +7,7 @@ import { hrefWith, one, type SearchParams } from '@/lib/params';
 import { can, requireAction } from '@/modules/access';
 import { currentBranch } from '@/modules/org';
 import { dayBoard, SHOWN, type Tone } from '@/modules/scheduling';
+import { Meter } from '@/ui/charts';
 import { Face } from '@/ui/face';
 import { Icon } from '@/ui/icon';
 import { LiveRefresh } from '@/ui/live-refresh';
@@ -62,6 +63,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const listed = people
     .flatMap((person) => person.visits)
     .sort((a, b) => a.startMin - b.startMin || a.staffName.localeCompare(b.staffName));
+  /** Hours booked out of hours worked, whole hours, for the meter under each name. */
+  const load = (person: (typeof people)[number]) => {
+    const have = person.hours.reduce((sum, window) => sum + window.endMin - window.startMin, 0);
+    const used = person.visits
+      .filter((visit) => visit.shown !== 'missed')
+      .reduce((sum, visit) => sum + visit.endMin - visit.startMin, 0);
+    return { have: Math.round(have / 60), used: Math.round(used / 60) };
+  };
   const openVisit = one(params.visit);
   const booking = canBook && (one(params.book) !== undefined || one(params.move) !== undefined);
 
@@ -137,6 +146,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                 <span>
                   <strong>{person.name}</strong>
                   <span>{TONE_NAME[person.tone]}</span>
+                  {load(person).have > 0 ? (
+                    <div className="cal-load">
+                      <Meter
+                        value={load(person).used}
+                        total={load(person).have}
+                        label={`${String(load(person).used)} of ${String(load(person).have)} hours booked`}
+                        tone={person.tone}
+                      />
+                      <em>
+                        {load(person).used}/{load(person).have} h
+                      </em>
+                    </div>
+                  ) : null}
                 </span>
               </div>
               <div className="cal-day">

@@ -2,8 +2,13 @@
  * Colours, sizes and the font. Everything else reads these.
  * Type follows the sizes most product design systems share (Atlassian, Carbon, Fluent, Primer,
  * Polaris): 14 px body, 12 and 13 for small text, 16 / 20 / 24 for headings, 28 for key figures.
- * The page's 1rem is 14 px on a computer and 15 px on a phone (see reset.css), so every rem in
- * the styles follows. Control heights are in px: a finger does not grow with the text.
+ * The page's 1rem is 15 px on a computer and 16 px on a phone (see reset.css), so every rem in
+ * the styles follows and the body reads at 15 px. Control heights are in px: a finger does not
+ * grow with the text.
+ *
+ * The palette is the studio itself: limestone walls, black rubber floor, the terracotta running
+ * track down the middle (the red of the logo), and the brass, slate and leaf colours of the kit
+ * and the trees in the windows. One colour per service, used the same way on every screen.
  */
 :root {
   --font: var(--font-geist), system-ui, sans-serif;
@@ -14,51 +19,61 @@
   --t-xl: calc(20rem / 14);
   --t-2xl: calc(24rem / 14);
   --t-kpi: calc(28rem / 14);
-  --control: 32px;
-  --control-lg: 40px;
-  --row: 40px;
-  --bg: #f6f6f7;
-  --surface: #fff;
-  --top: #fff;
-  --ink: #18181b;
-  --muted: #52525b;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --control-line: #8a8a93;
-  --hover: #f4f4f5;
-  --soft: #ececee;
-  --on: #f4f4f5;
-  --nav: #fff;
-  --nav-ink: #3f3f46;
-  --nav-line: #e4e4e7;
-  --nav-hover: #f4f4f5;
-  --nav-on: #f4f4f5;
-  --nav-on-ink: #18181b;
-  --action: #18181b;
+  --t-hero: calc(40rem / 14);
+  --control: 38px;
+  --control-lg: 46px;
+  --row: 44px;
+  --bg: #f3efe7;
+  --surface: #fbf9f5;
+  --top: #f3efe7;
+  --ink: #1b1a17;
+  --muted: #6b665c;
+  --line: #e4ded2;
+  --line-strong: #d3cbbb;
+  --control-line: #b9b09f;
+  --hover: #efeae0;
+  --soft: #ebe6dc;
+  --on: #f6e6df;
+  --nav: #161513;
+  --nav-ink: #a9a397;
+  --nav-line: #2a2824;
+  --nav-hover: #1f1d1a;
+  --nav-on: #262420;
+  --nav-on-ink: #f3efe7;
+  --action: #1b1a17;
   --action-ink: #fff;
-  --brand: #d92d22;
-  --action-hover: #3f3f46;
-  --link: #18181b;
-  --danger: #b42318;
-  --danger-soft: #fef3f2;
-  --focus: #18181b;
-  --data: #33475b;
-  --data-soft: #b4bfca;
-  --data-high: #b86e00;
-  --track: #ececee;
+  --brand: #c2452d;
+  --brand-soft: #f3dcd3;
+  --action-hover: #3a3833;
+  --link: #a83a24;
+  --danger: #b3381f;
+  --danger-soft: #f8e4dd;
+  --focus: #c2452d;
+  --data: #2a2824;
+  --data-soft: #cfc6b5;
+  --data-high: #c2452d;
+  --track: #ebe6dc;
   --advice: transparent;
-  --lane: #e4e4e7;
-  --phy: #d3e3fb;
-  --phy-ink: #163f86;
-  --str: #e4daf8;
-  --str-ink: #472b88;
-  --mas: #fadfaf;
-  --mas-ink: #633d00;
+  --lane: #e4ded2;
+  --phy: #f3dcd3;
+  --phy-ink: #8f2f1c;
+  --str: #dbe3e9;
+  --str-ink: #24394a;
+  --mas: #f1e4c8;
+  --mas-ink: #6e4f17;
+  --run: #dce6de;
+  --run-ink: #3d5745;
+  --ok: #4f7a5d;
+  --ok-soft: #e1ebe2;
+  --warn: #b8893a;
+  --warn-soft: #f4e8cf;
+  --info: #2f4a5c;
+  --info-soft: #dfe6ec;
   --r: 6px;
-  --R: 8px;
-  --panel-line: 0;
-  --float: 0 8px 28px rgb(24 24 27 / 12%), 0 0 0 1px rgb(24 24 27 / 6%);
-  --side: 240px;
-  --top-h: 48px;
-  --gap: 1rem;
+  --R: 10px;
+  --panel-line: 1px solid var(--line);
+  --float: 0 18px 40px rgb(27 26 23 / 16%), 0 0 0 1px rgb(27 26 23 / 8%);
+  --side: 248px;
+  --top-h: 56px;
+  --gap: 1.15rem;
 }

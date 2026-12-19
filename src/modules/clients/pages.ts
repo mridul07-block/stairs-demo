@@ -50,6 +50,8 @@ export interface ClientRow {
 export interface ClientList {
   rows: ClientRow[];
   counts: Record<ClientFilter, number>;
+  /** How many clients are in each state, before the filter and the search. */
+  states: Record<ClientState, number>;
   /** How many fit the filter and the search, before the page limit. */
   matching: number;
 }
@@ -140,13 +142,20 @@ export async function clientList(
   );
   const typed = (input.query ?? '').trim().replace(/[%_\\]/g, '');
   const search = typed.length >= 2 ? sql`full_name ilike ${`%${typed}%`}` : sql`true`;
-  const [counts] = await db.execute<Record<ClientFilter | 'matching', number>>(sql`${state}
+  const [counts] = await db.execute<
+    Record<ClientFilter | 'matching' | `s_${ClientState}`, number>
+  >(sql`${state}
     select count(*)::int as "all",
            count(*) filter (where ${FILTER.quiet})::int as quiet,
            count(*) filter (where ${FILTER.ending})::int as ending,
            count(*) filter (where ${FILTER.new})::int as "new",
            count(*) filter (where ${FILTER.owing})::int as owing,
-           count(*) filter (where ${FILTER[input.filter]} and ${search})::int as matching
+           count(*) filter (where ${FILTER[input.filter]} and ${search})::int as matching,
+           count(*) filter (where state = 'new')::int as s_new,
+           count(*) filter (where state = 'quiet')::int as s_quiet,
+           count(*) filter (where state = 'ending')::int as s_ending,
+           count(*) filter (where state = 'ok')::int as s_ok,
+           count(*) filter (where state = 'none')::int as s_none
       from listed`);
   const rows = await db.execute<{
     id: string;
@@ -179,6 +188,13 @@ export async function clientList(
       ending: counts?.ending ?? 0,
       new: counts?.new ?? 0,
       owing: counts?.owing ?? 0,
+    },
+    states: {
+      new: counts?.s_new ?? 0,
+      quiet: counts?.s_quiet ?? 0,
+      ending: counts?.s_ending ?? 0,
+      ok: counts?.s_ok ?? 0,
+      none: counts?.s_none ?? 0,
     },
     matching: counts?.matching ?? 0,
     rows: [...rows].map((row) => ({

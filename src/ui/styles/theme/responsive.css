@@ -16,7 +16,7 @@
 }
 @media (max-width: 820px) {
   html {
-    font-size: 93.75%;
+    font-size: 100%;
   }
   /* Under 16 px, an iPhone zooms the whole page into a box being typed in. */
   input,

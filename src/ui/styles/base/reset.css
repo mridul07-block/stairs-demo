@@ -1,4 +1,4 @@
-/* Reset and type. Sizes are in rem: 1rem is 14 px here and 15 px on a phone. */
+/* Reset and type. Sizes are in rem: 1rem is 15 px here and 16 px on a phone. */
 *,
 *::before,
 *::after {
@@ -9,7 +9,7 @@
 }
 /* A share of the reader's own default size, so a browser set to larger text still grows. */
 html {
-  font-size: 87.5%;
+  font-size: 93.75%;
 }
 body {
   margin: 0;

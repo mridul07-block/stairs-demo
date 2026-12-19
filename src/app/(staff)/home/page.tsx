@@ -29,8 +29,8 @@ import {
   WEEKDAYS,
   type MoneyDay,
 } from '@/modules/home';
-import { currentBranch } from '@/modules/org';
-import { dayBoard, SHOWN, type Tone } from '@/modules/scheduling';
+import { branchesFor, currentBranch } from '@/modules/org';
+import { dayBoard, SHOWN, type Shown, type Tone } from '@/modules/scheduling';
 import { getSettings } from '@/modules/settings';
 import {
   ChartPanel,
@@ -45,11 +45,13 @@ import {
   rupees,
   ServiceKey,
   Steps,
+  Track,
   whole,
   type StepDay,
+  type TrackState,
 } from '@/ui/charts';
+import { Hero } from '@/ui/hero';
 import { LiveRefresh } from '@/ui/live-refresh';
-import { PageHead } from '@/ui/page-head';
 import { SuggestedMove } from '@/ui/suggested-move';
 
 export const metadata: Metadata = { title: 'Home' };
@@ -60,8 +62,8 @@ const SERVICE = 'physiotherapy';
 /** "Where the money comes from" looks back this many days. */
 const SPLIT_DAYS = 30;
 
-const AMBER = '#C9772B';
-const RUST = '#8E3B2F';
+const AMBER = '#B8893A';
+const RUST = '#8F2F1C';
 
 const TONE_NAME: Record<Tone, string> = {
   phy: 'Physiotherapy',
@@ -69,6 +71,20 @@ const TONE_NAME: Record<Tone, string> = {
   mas: 'Massage',
   run: 'Running',
 };
+
+/** How a visit shows on the track. Cancelled visits are left off. */
+const TRACK_STATE: Partial<Record<Shown, TrackState>> = {
+  done: 'done',
+  noshow: 'done',
+  now: 'now',
+  here: 'now',
+  late: 'late',
+  booked: 'come',
+  fresh: 'come',
+};
+
+/** The swatch for each part of the day, in the order of `dayParts`, as the track draws it. */
+const FLOOR_KEY = ['done', 'now', 'come', 'late', 'missed'];
 
 const stepDays = (days: MoneyDay[]): StepDay[] =>
   days.map((day) => ({
@@ -86,6 +102,7 @@ export default async function HomePage() {
   const settings = await getSettings();
   const target = settings['capacity.target_fullness_pct'];
   const branch = await currentBranch(user);
+  const branches = await branchesFor(user);
 
   const [figures, risk, byDay, split, busy, full, forecast, evening, board] = await Promise.all([
     todayFigures(db, user, now),
@@ -98,6 +115,9 @@ export default async function HomePage() {
     eveningSummary(db, user, now),
     branch ? dayBoard(db, user, { branchId: branch.id, day: today }, now) : null,
   ]);
+  const floors = await Promise.all(
+    branches.map((one) => dayBoard(db, user, { branchId: one.id, day: today }, now)),
+  );
 
   // Today.
   const planned = visitsPlanned(figures);
@@ -108,6 +128,9 @@ export default async function HomePage() {
     { name: 'Late', value: figures.late, color: AMBER },
     { name: 'Did not come', value: figures.missed, color: RUST },
   ].map((part) => ({ ...part, href: '/calendar' }));
+
+  const risks = riskRows(risk);
+  const atRiskPaise = risks.reduce((sum, row) => sum + (row.amountPaise ?? 0), 0);
 
   // Money.
   const month = monthMoney(byDay, today);
@@ -149,26 +172,123 @@ export default async function HomePage() {
   }));
   const tones = [...new Set(strip.map((row) => row.service))];
 
+  // Every branch's day, one lane each, for the track.
+  const lanes = branches.map((one, i) => ({
+    name: one.name,
+    visits: (floors[i]?.people ?? []).flatMap((person) =>
+      person.visits.flatMap((visit) => {
+        const state = TRACK_STATE[visit.shown];
+        return state
+          ? [
+              {
+                id: visit.id,
+                at: visit.startMin / 60,
+                hours: (visit.endMin - visit.startMin) / 60,
+                state,
+                label: `${hourLabel(visit.startMin / 60)}, ${visit.clientName}, ${SHOWN[visit.shown].toLowerCase()}`,
+              },
+            ]
+          : [];
+      }),
+    ),
+  }));
+  const trackFrom = Math.min(...floors.map((one) => one.fromHour), 8);
+  const trackTo = Math.max(...floors.map((one) => one.toHour), 20);
+  const nowMin = floors.find((one) => one.nowMin !== null)?.nowMin;
+  const busiest = full
+    .map((row) => ({ name: row.name, pct: fullPct(row.bookedMin, row.availableMin) }))
+    .sort((a, b) => b.pct - a.pct)[0];
+  const firstName = user.staff.fullName.split(' ')[0] ?? '';
+
   return (
     <>
       {branch && board ? <LiveRefresh branchId={branch.id} version={board.version} /> : null}
-      <PageHead title={greeting(now)} sub={`${istLongDate(now)}. All five branches together.`} />
+      <Hero
+        eyebrow={`${istLongDate(now)} · All branches`}
+        title={
+          planned === 0 ? (
+            <>
+              {greeting(now)}, {firstName}. No visits are booked today.
+            </>
+          ) : (
+            <>
+              {greeting(now)}, {firstName}.{' '}
+              <em>
+                {whole(figures.done)} of {whole(planned)}
+              </em>{' '}
+              visits done.
+            </>
+          )
+        }
+        sub={`${whole(figures.here)} in now, ${whole(figures.toCome)} still to come and ${whole(figures.late)} running late. ${rupees(figures.receivedPaise)} received today.`}
+        stats={[
+          {
+            label: 'Received this month',
+            value: lakh(month.nowPaise),
+            note: changeWords(month.changePct),
+            trend: (month.changePct ?? 0) < 0 ? 'down' : undefined,
+            dot: 'phy',
+            spark: month.now.map((day) => day.sum),
+          },
+          {
+            label: 'At risk if nobody acts',
+            value: lakh(atRiskPaise),
+            note: 'Packages ending, gone quiet, fees owed',
+            dot: 'mas',
+            href: '/packages',
+          },
+          {
+            label: 'New enquiries today',
+            value: whole(figures.newLeads),
+            note: 'Answer them on Leads',
+            dot: 'str',
+            href: '/leads',
+          },
+          ...(busiest
+            ? [
+                {
+                  label: 'Busiest branch this week',
+                  value: String(busiest.pct),
+                  unit: '%',
+                  note: `${busiest.name}, ${SERVICE} hours booked`,
+                  trend: busiest.pct > target ? ('up' as const) : undefined,
+                  dot: 'run' as const,
+                  href: '/team',
+                },
+              ]
+            : []),
+        ]}
+      />
 
-      <div className="row first">
+      <div className="row first floor">
         <ChartPanel
-          title="How is today going?"
+          title="The floor today"
           note={
             planned === 0
               ? 'No visits are booked today.'
-              : `${whole(planned)} visits today, all branches`
+              : `One lane for each branch, one bar for each of the ${whole(planned)} visits`
+          }
+          side={
+            <Link className="link" href="/calendar">
+              Open the calendar
+            </Link>
           }
           table={[['Visits', 'How many'], ...dayParts.map((part) => [part.name, part.value])]}
         >
-          <Ring
-            parts={dayParts}
-            label="Visits today"
-            total={{ value: `${whole(figures.done)} of ${whole(planned)}`, note: 'finished' }}
+          <Track
+            lanes={lanes}
+            from={trackFrom}
+            to={trackTo}
+            now={typeof nowMin === 'number' ? nowMin / 60 : undefined}
           />
+          <ul className="floor-key">
+            {dayParts.map((part, i) => (
+              <li key={part.name}>
+                <i className={FLOOR_KEY[i]} />
+                <b>{whole(part.value)}</b> {part.name.toLowerCase()}
+              </li>
+            ))}
+          </ul>
           <p className="say">
             <strong>{rupees(figures.receivedPaise)}</strong> received today.{' '}
             <strong>{whole(figures.newLeads)}</strong> new{' '}
@@ -187,7 +307,7 @@ export default async function HomePage() {
             </div>
           </div>
           <ul className="risks">
-            {riskRows(risk).map((row) => (
+            {risks.map((row) => (
               <li key={row.key}>
                 <span className="who">
                   <strong>{row.title}</strong>
