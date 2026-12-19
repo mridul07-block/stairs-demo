@@ -264,19 +264,7 @@ Say:
 
 - The ₹600, the 24 hours, and ₹1,200 for the senior consultant are your settings. You change them yourself.
 
-### 8. Questions answered, and a person when needed
-
-Press:
-
-- On the phone, type “What are your prices?” and send. Then “Where are your branches?”.
-- Then type “I want to talk to someone”. The chat passes to the front desk and the assistant goes quiet.
-
-Say:
-
-- It never invents an answer: prices, branches and hours come from your settings.
-- Words like “chest pain” get an emergency reply at once and alert your team.
-
-### 9. The owner’s morning: the whole business on one screen
+### 8. The owner’s morning: the whole business on one screen
 
 Press:
 
@@ -288,7 +276,7 @@ Say:
 
 - Every amount opens into names, so someone can act on it today.
 
-### 10. Which branch needs help
+### 9. Which branch needs help
 
 Press:
 
@@ -298,7 +286,7 @@ Say:
 
 - The suggestions come in order: move staff, run ads, then hire.
 
-### 11. Which ads bring paying clients
+### 10. Which ads bring paying clients
 
 Press:
 
@@ -308,7 +296,7 @@ Say:
 
 - Today you see messages; here you see which ad actually brings money.
 
-### 12. At 8 pm, the day arrives on the owner’s WhatsApp
+### 11. At 8 pm, the day arrives on the owner’s WhatsApp
 
 Press:
 
@@ -318,7 +306,7 @@ Say:
 
 - Visits done, missed, money collected, new enquiries and tomorrow, in one message.
 
-### 13. Every WhatsApp message, and when it goes
+### 12. Every WhatsApp message, and when it goes
 
 Press:
 
@@ -327,14 +315,4 @@ Press:
 Say:
 
 - All of these are sent by the system itself, at the right moment.
-
-### 14. What changes for STAIRS
-
-Press:
-
-- Go through the five answers, then suggest the first step.
-
-Say:
-
-- Be honest: bookings, the wallet, the fee rule and the WhatsApp chat really work today.
-- The ad figures and history become real once your accounts are connected.
+- To finish: be honest that bookings, the wallet, the fee rule and the WhatsApp chat really work today, and that ad figures and history become real once their accounts are connected. Then suggest starting with Koramangala for one month on their real WhatsApp number.

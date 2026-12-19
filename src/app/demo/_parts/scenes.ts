@@ -20,7 +20,7 @@ export interface DemoContext {
   late: { clientId: string; clientName: string; visitId: string; day: string } | null;
 }
 
-export type Card = 'intro' | 'messages' | 'close';
+export type Card = 'intro' | 'messages';
 export type PhoneOf = 'story' | 'late' | 'owner' | null;
 export type SendKey =
   'visit_reminder' | 'sessions_low' | 'package_ending' | 'missed_you' | 'day_summary';
@@ -136,15 +136,6 @@ export const SCENES: readonly Scene[] = [
     messages: ['🔁 Change or cancel form', '✅ Visit moved, with the fee'],
   },
   {
-    key: 'questions',
-    short: 'Questions',
-    title: 'Questions answered, and a person when needed',
-    notice: 'It answers from your own price list and settings, and hands over when asked.',
-    screen: (ctx) => (ctx.story?.leadId ? `/leads?lead=${ctx.story.leadId}` : '/leads'),
-    phone: 'story',
-    messages: ['💳 Price list', '📍 Branches', '🙋 Handed to the team', '⚠️ Emergency reply'],
-  },
-  {
     key: 'owner',
     short: 'Owner’s Home',
     title: 'The owner’s morning: the whole business on one screen',
@@ -188,16 +179,6 @@ export const SCENES: readonly Scene[] = [
     notice: 'Each message is written for STAIRS, warm and short, with the key facts in bold.',
     screen: null,
     card: 'messages',
-    phone: null,
-    messages: [],
-  },
-  {
-    key: 'close',
-    short: 'Next step',
-    title: 'What changes for STAIRS',
-    notice: 'Start with one branch for a month, then all five.',
-    screen: null,
-    card: 'close',
     phone: null,
     messages: [],
   },

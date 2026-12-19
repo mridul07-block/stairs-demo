@@ -121,37 +121,6 @@ function MessagesCard() {
   );
 }
 
-function CloseCard() {
-  return (
-    <div className="demo-card">
-      <h1>What changes for STAIRS</h1>
-      <table className="demo-table">
-        <thead>
-          <tr>
-            <th>Today</th>
-            <th>With this system</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ANSWERS.map((item) => (
-            <tr key={item.problem}>
-              <td>{item.problem}</td>
-              <td>
-                <strong>{item.answer}</strong>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2>A simple first step</h2>
-      <p className="demo-lead">
-        Start with Koramangala for one month on your real WhatsApp number. If it brings more
-        bookings and fewer lost fees, roll it out to all five branches.
-      </p>
-    </div>
-  );
-}
-
 function Waiting({ scene }: { scene: Scene }) {
   return (
     <div className="demo-card demo-waiting">
@@ -248,7 +217,6 @@ export function Showcase({ ctx, index }: { ctx: DemoContext; index: number }) {
   if (scene.card === 'intro')
     main = <IntroCard onStart={start} started={Boolean(ctx.run)} busy={busy} />;
   else if (scene.card === 'messages') main = <MessagesCard />;
-  else if (scene.card === 'close') main = <CloseCard />;
   else if (waiting) main = <Waiting scene={scene} />;
   else if (screen)
     main = <Scaled src={screen} width={SCREEN_WIDTH} title={scene.title} frameKey={screen} />;
