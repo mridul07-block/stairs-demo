@@ -189,7 +189,7 @@
 }
 .c i {
   width: min(62%, 3rem);
-  background: #3a3833;
+  background: #245646;
   border-radius: 3px 3px 0 0;
   transition: background 0.12s;
 }
@@ -332,20 +332,20 @@
   position: relative;
 }
 .h1 {
-  background: #f6ebe4;
+  background: #eef4f0;
 }
 .h2 {
-  background: #ecc9bb;
+  background: #c4ddd1;
 }
 .h3 {
-  background: #dc937c;
+  background: #8db7a3;
 }
 .h4 {
-  background: #c2452d;
+  background: #2e6b57;
   color: #fff;
 }
 .h5 {
-  background: #7e2a19;
+  background: #1a4235;
   color: #fff;
 }
 .heat-key {
@@ -371,19 +371,19 @@
   display: block;
 }
 .funnel-chart path {
-  fill: #1b1a17;
+  fill: #1f4d3e;
 }
 .funnel-chart .f1 {
-  fill: #3a3833;
+  fill: #2e6b57;
 }
 .funnel-chart .f2 {
-  fill: #4d4a43;
+  fill: #4f8a73;
 }
 .funnel-chart .f3 {
-  fill: #67635a;
+  fill: #7aa995;
 }
 .funnel-chart .f4 {
-  fill: #8a857a;
+  fill: #a9cbbb;
 }
 .funnel-chart path:hover {
   fill: var(--ink);
@@ -461,7 +461,7 @@
 .strip-line {
   position: relative;
   height: 2.75rem;
-  background: repeating-linear-gradient(to right, var(--line) 0 1px, #f7f9fa 1px calc(100% / 9));
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, #f7f9f6 1px calc(100% / 9));
   border-radius: 3px;
 }
 .strip-line::after {
@@ -557,7 +557,7 @@
   background: repeating-linear-gradient(
     to right,
     var(--line) 0 1px,
-    #f7f9fa 1px calc(100% / var(--hours, 9))
+    #f7f9f6 1px calc(100% / var(--hours, 9))
   );
 }
 .strip-line::after {

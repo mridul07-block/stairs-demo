@@ -25,6 +25,9 @@ export interface TrackProps {
   now?: number;
 }
 
+/** Room between a lane's edge and its bars, in px. */
+const INSET = 5;
+
 /** Visits at the same time sit side by side in thin rows of the lane, never on top of each other. */
 function packed(visits: TrackVisit[]): { visit: TrackVisit; row: number; rows: number }[] {
   const ends: number[] = [];
@@ -40,8 +43,8 @@ function packed(visits: TrackVisit[]): { visit: TrackVisit; row: number; rows: n
 }
 
 /**
- * The day drawn as the running track down the middle of the studio: one lane for each branch,
- * one bar for each visit, and a line for now. Finished visits fade; late ones turn brass.
+ * The day across: one lane for each branch, one bar for each visit, and a line for now.
+ * Finished visits are pale, visits now are solid, late ones turn gold.
  */
 export function Track({ lanes, from, to, now }: TrackProps) {
   const span = Math.max(1, to - from);
@@ -65,8 +68,8 @@ export function Track({ lanes, from, to, now }: TrackProps) {
                   style={{
                     left: at(visit.at),
                     width: `calc(${at(from + visit.hours)} - 3px)`,
-                    top: `${(row / rows) * 100}%`,
-                    height: `calc(${100 / rows}% - 3px)`,
+                    top: `calc(${INSET}px + (100% - ${INSET * 2}px) * ${row / rows})`,
+                    height: `calc((100% - ${INSET * 2}px) / ${rows} - 3px)`,
                   }}
                 />
               ))}

@@ -46,10 +46,10 @@ const RING_LABEL: Record<ClientState, string> = { ...STATE_LABEL, new: 'Not come
 
 /** The states in the order the ring draws them, with their colour and the filter they open. */
 const STATE_PARTS: { state: ClientState; color: string; show?: ClientFilter }[] = [
-  { state: 'ok', color: HUE.run },
+  { state: 'ok', color: HUE.phy },
   { state: 'ending', color: HUE.mas, show: 'ending' },
-  { state: 'quiet', color: HUE.phy, show: 'quiet' },
-  { state: 'new', color: HUE.str },
+  { state: 'quiet', color: '#B5483A', show: 'quiet' },
+  { state: 'new', color: HUE.run },
   { state: 'none', color: HUE.grey },
 ];
 

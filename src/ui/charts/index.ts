@@ -2,12 +2,12 @@
 
 /** The colour of each service on a chart, and the two neutral colours beside them. */
 export const HUE = {
-  phy: '#C2452D',
-  mas: '#B8893A',
-  str: '#2F4A5C',
-  run: '#5F7D68',
-  ink: '#2A2824',
-  grey: '#D3CBBB',
+  phy: '#2E6B57',
+  mas: '#C9963C',
+  str: '#3B4A56',
+  run: '#4F7FA6',
+  ink: '#15201B',
+  grey: '#D5DDD7',
 } as const;
 
 /** The same colours by the kind of service, as the database names the kinds. */

@@ -1,17 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { appDb } from '@/db';
-import { addDays, greeting, istDay, istLongDate, longDay, mondayOf } from '@/lib/ist';
+import { greeting, istDay, istLongDate, longDay, mondayOf } from '@/lib/ist';
 import { requireAction } from '@/modules/access';
-import {
-  branchFullness,
-  branchNeed,
-  forecastInputs,
-  fullPct,
-  hoursOf,
-  startDials,
-  suggest,
-} from '@/modules/capacity';
+import { branchFullness, fullPct, hoursOf } from '@/modules/capacity';
 import {
   busyHours,
   changeWords,
@@ -52,7 +44,6 @@ import {
 } from '@/ui/charts';
 import { Hero } from '@/ui/hero';
 import { LiveRefresh } from '@/ui/live-refresh';
-import { SuggestedMove } from '@/ui/suggested-move';
 
 export const metadata: Metadata = { title: 'Home' };
 
@@ -62,8 +53,11 @@ const SERVICE = 'physiotherapy';
 /** "Where the money comes from" looks back this many days. */
 const SPLIT_DAYS = 30;
 
-const AMBER = '#B8893A';
-const RUST = '#8F2F1C';
+const PALE = '#C4DDD1';
+const RED = '#B5483A';
+
+/** The sign on each row of "Needs attention". */
+const RISK_SIGN: Record<string, string> = { ending: '◷', quiet: '◌', fees: '₹', leads: '✉' };
 
 const TONE_NAME: Record<Tone, string> = {
   phy: 'Physiotherapy',
@@ -104,14 +98,13 @@ export default async function HomePage() {
   const branch = await currentBranch(user);
   const branches = await branchesFor(user);
 
-  const [figures, risk, byDay, split, busy, full, forecast, evening, board] = await Promise.all([
+  const [figures, risk, byDay, split, busy, full, evening, board] = await Promise.all([
     todayFigures(db, user, now),
     moneyAtRisk(db, user, now),
     moneyByDay(db, user, now),
     moneyByKind(db, user, SPLIT_DAYS, now),
     busyHours(db, user, now, KIND),
     branchFullness(db, user, monday, KIND),
-    forecastInputs(db, user, now, KIND),
     eveningSummary(db, user, now),
     branch ? dayBoard(db, user, { branchId: branch.id, day: today }, now) : null,
   ]);
@@ -122,11 +115,11 @@ export default async function HomePage() {
   // Today.
   const planned = visitsPlanned(figures);
   const dayParts = [
-    { name: 'Finished', value: figures.done, color: HUE.ink },
+    { name: 'Finished', value: figures.done, color: PALE },
     { name: 'Here now', value: figures.here, color: HUE.phy },
     { name: 'Still to come', value: figures.toCome, color: HUE.grey },
-    { name: 'Late', value: figures.late, color: AMBER },
-    { name: 'Did not come', value: figures.missed, color: RUST },
+    { name: 'Late', value: figures.late, color: HUE.mas },
+    { name: 'Did not come', value: figures.missed, color: RED },
   ].map((part) => ({ ...part, href: '/calendar' }));
 
   const risks = riskRows(risk);
@@ -138,21 +131,11 @@ export default async function HomePage() {
     name: part.name,
     value: part.paise,
     label: lakh(part.paise),
-    color: part.key === OTHER_KEY ? HUE.grey : (KIND_HUE[part.key] ?? AMBER),
+    color: part.key === OTHER_KEY ? HUE.grey : (KIND_HUE[part.key] ?? HUE.mas),
   }));
 
   // Hours.
   const grid = heatGrid(busy.cells);
-  const dials = startDials(target);
-  const advice = suggest(
-    forecast.map((one) => branchNeed(one, dials)),
-    dials.targetPct,
-  );
-  const week = `${longDay(monday)} to ${longDay(addDays(monday, 5))}`;
-  const spot = (at: { weekday: number; hour: number; pct: number } | null): string | null =>
-    at ? `${WEEKDAYS[at.weekday - 1] ?? ''} at ${hourLabel(at.hour)} (${at.pct}%)` : null;
-  const fullest = spot(grid.fullest);
-  const quietest = spot(grid.quietest);
 
   // The chosen branch's day.
   const strip = (board?.people ?? []).map((person) => ({
@@ -220,27 +203,30 @@ export default async function HomePage() {
             </>
           )
         }
-        sub={`${whole(figures.here)} in now, ${whole(figures.toCome)} still to come and ${whole(figures.late)} running late. ${rupees(figures.receivedPaise)} received today.`}
+        sub={`${rupees(figures.receivedPaise)} received today`}
         stats={[
           {
             label: 'Received this month',
             value: lakh(month.nowPaise),
-            note: changeWords(month.changePct),
-            trend: (month.changePct ?? 0) < 0 ? 'down' : undefined,
+            note:
+              month.changePct === null
+                ? 'No month before to compare'
+                : `${month.changePct < 0 ? '▼' : '▲'} ${String(Math.abs(month.changePct))}% vs last month`,
+            trend: (month.changePct ?? 0) < 0 ? 'down' : 'up',
             dot: 'phy',
             spark: month.now.map((day) => day.sum),
           },
           {
             label: 'At risk if nobody acts',
             value: lakh(atRiskPaise),
-            note: 'Packages ending, gone quiet, fees owed',
+            note: 'Ending, quiet, fees owed',
             dot: 'mas',
             href: '/packages',
           },
           {
             label: 'New enquiries today',
             value: whole(figures.newLeads),
-            note: 'Answer them on Leads',
+            note: 'Answer on Leads',
             dot: 'str',
             href: '/leads',
           },
@@ -250,7 +236,7 @@ export default async function HomePage() {
                   label: 'Busiest branch this week',
                   value: String(busiest.pct),
                   unit: '%',
-                  note: `${busiest.name}, ${SERVICE} hours booked`,
+                  note: busiest.name,
                   trend: busiest.pct > target ? ('up' as const) : undefined,
                   dot: 'run' as const,
                   href: '/team',
@@ -266,11 +252,11 @@ export default async function HomePage() {
           note={
             planned === 0
               ? 'No visits are booked today.'
-              : `One lane for each branch, one bar for each of the ${whole(planned)} visits`
+              : `${whole(planned)} visits · ${String(branches.length)} branches`
           }
           side={
             <Link className="link" href="/calendar">
-              Open the calendar
+              Calendar
             </Link>
           }
           table={[['Visits', 'How many'], ...dayParts.map((part) => [part.name, part.value])]}
@@ -289,50 +275,30 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-          <p className="say">
-            <strong>{rupees(figures.receivedPaise)}</strong> received today.{' '}
-            <strong>{whole(figures.newLeads)}</strong> new{' '}
-            {figures.newLeads === 1 ? 'enquiry' : 'enquiries'}.
-            {figures.cancelled > 0
-              ? ` ${whole(figures.cancelled)} ${figures.cancelled === 1 ? 'visit was' : 'visits were'} cancelled and ${figures.cancelled === 1 ? 'is' : 'are'} not counted.`
-              : null}
-          </p>
         </ChartPanel>
 
-        <section className="panel">
-          <div className="panel-head">
-            <div>
-              <h2>Needs your attention</h2>
-              <p>Money that may be lost if nobody acts</p>
-            </div>
-          </div>
-          <ul className="risks">
-            {risks.map((row) => (
-              <li key={row.key}>
-                <span className="who">
-                  <strong>{row.title}</strong>
-                  <span>{row.why}</span>
-                </span>
-                <b className="money">
-                  {row.amountPaise === null ? '' : rupees(Math.round(row.amountPaise / 100) * 100)}
-                </b>
-                {row.action ? (
-                  <Link className="btn small" href={row.action.href}>
-                    {row.action.label}
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ChartPanel
+          title="Today’s visits"
+          note={
+            figures.cancelled > 0 ? `${whole(figures.cancelled)} cancelled, not counted` : 'Live'
+          }
+          table={[['Visits', 'How many'], ...dayParts.map((part) => [part.name, part.value])]}
+        >
+          <Ring
+            parts={dayParts}
+            label="Visits today"
+            total={{
+              value: `${String(planned > 0 ? Math.round((figures.done / planned) * 100) : 0)}%`,
+              note: 'done',
+            }}
+          />
+        </ChartPanel>
       </div>
 
-      <div className="row money">
+      <div className="row trio">
         <ChartPanel
-          title="Are we earning more than last month?"
-          note={`${lakh(month.nowPaise)} received so far this month. ${changeWords(month.changePct)}.`}
+          title="Money in"
+          note={`This month vs last · ${changeWords(month.changePct)}`}
           table={[
             ['Day of the month', 'This month so far', 'Last month by then'],
             ...month.now.map((day, index) => [
@@ -352,8 +318,8 @@ export default async function HomePage() {
         </ChartPanel>
 
         <ChartPanel
-          title="Where does the money come from?"
-          note={`Last ${SPLIT_DAYS} days. A package's money is shared between the services in it.`}
+          title="By service"
+          note={`Last ${SPLIT_DAYS} days`}
           table={[
             ['Service', 'Received', 'Share'],
             ...parts.map((part) => [
@@ -370,19 +336,16 @@ export default async function HomePage() {
               parts={parts}
               label="Money received by service"
               total={{ value: lakh(split.totalPaise), note: 'in total' }}
-              inner={0}
             />
           )}
         </ChartPanel>
-      </div>
 
-      <div className="row even">
         <ChartPanel
-          title="How full is each branch this week?"
-          note={`Hours of ${SERVICE} booked, ${week}`}
+          title="Branch fullness"
+          note={`${SERVICE[0]?.toUpperCase() ?? ''}${SERVICE.slice(1)} hours, this week`}
           side={
-            <Link className="btn small" href="/team">
-              See the team
+            <Link className="link" href="/team">
+              Team
             </Link>
           }
           table={[
@@ -408,16 +371,16 @@ export default async function HomePage() {
               highAbove={target + 5}
             />
           )}
-          <h3 className="home-sub">Suggested move</h3>
-          <SuggestedMove advice={advice} targetPct={dials.targetPct} />
         </ChartPanel>
+      </div>
 
+      <div className="row pair">
         <ChartPanel
-          title="Which hours are full?"
+          title="Busy hours"
           note={
             grid.hours.length === 0
               ? `No ${SERVICE} hours on the roster in the last ${busy.weeks} weeks.`
-              : `${SERVICE[0]?.toUpperCase() ?? ''}${SERVICE.slice(1)} hours booked out of hours on the roster, all branches, last ${busy.weeks} weeks`
+              : `${SERVICE[0]?.toUpperCase() ?? ''}${SERVICE.slice(1)}, all branches, last ${busy.weeks} weeks`
           }
           table={[
             ['Day', ...grid.hours.map((hour) => hourLabel(hour))],
@@ -431,21 +394,44 @@ export default async function HomePage() {
           ]}
         >
           {grid.hours.length === 0 ? null : (
-            <>
-              <Heat
-                rows={[...WEEKDAYS]}
-                cols={grid.hours.map((hour) => hourLabel(hour))}
-                values={grid.values}
-              />
-              {fullest && quietest ? (
-                <p className="say">
-                  Fullest: <strong>{fullest}</strong>. Quietest: <strong>{quietest}</strong>. Quiet
-                  hours are where an offer or an ad can fill the room without adding people.
-                </p>
-              ) : null}
-            </>
+            <Heat
+              rows={[...WEEKDAYS]}
+              cols={grid.hours.map((hour) => hourLabel(hour))}
+              values={grid.values}
+            />
           )}
         </ChartPanel>
+
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>Needs attention</h2>
+              <p>{lakh(atRiskPaise)} at risk if nobody acts</p>
+            </div>
+          </div>
+          <ul className="risks">
+            {risks.map((row) => (
+              <li key={row.key} title={row.why}>
+                <span className={`risk-sign ${row.key}`} aria-hidden="true">
+                  {RISK_SIGN[row.key] ?? '•'}
+                </span>
+                <span className="who">
+                  <strong>{row.title}</strong>
+                </span>
+                <b className="money">
+                  {row.amountPaise === null ? '' : lakh(Math.round(row.amountPaise / 100) * 100)}
+                </b>
+                {row.action ? (
+                  <Link className="btn small" href={row.action.href}>
+                    {row.action.label}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       {branch && strip.length > 0 ? (
@@ -453,7 +439,7 @@ export default async function HomePage() {
           <div className="panel-head">
             <div>
               <h2>{branch.name} today</h2>
-              <p>Click a name to open the visit. Finished visits are white.</p>
+              <p>Click a visit to open it</p>
             </div>
             <ServiceKey items={tones.map((tone) => ({ service: tone, name: TONE_NAME[tone] }))} />
           </div>
@@ -470,10 +456,7 @@ export default async function HomePage() {
         <div className="panel-head">
           <div>
             <h2>Tonight’s WhatsApp summary</h2>
-            <p>
-              Sent to the owner at {hourLabel(settings['messages.summary_hour'])} each day. This is
-              how it would read if it went now.
-            </p>
+            <p>Sent to the owner at {hourLabel(settings['messages.summary_hour'])} each day</p>
           </div>
           <Link className="btn quiet" href="/whatsapp?as=SIM.owner">
             Try it on the test phone

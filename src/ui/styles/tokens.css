@@ -6,9 +6,9 @@
  * the styles follows and the body reads at 15 px. Control heights are in px: a finger does not
  * grow with the text.
  *
- * The palette is the studio itself: limestone walls, black rubber floor, the terracotta running
- * track down the middle (the red of the logo), and the brass, slate and leaf colours of the kit
- * and the trees in the windows. One colour per service, used the same way on every screen.
+ * The palette is "Sage clinic": sage-white paper, a deep forest menu, and one sage green for
+ * what matters most. Gold is for late and "needs a look", red only for something wrong. One
+ * colour per service, used the same way on every screen.
  */
 :root {
   --font: var(--font-geist), system-ui, sans-serif;
@@ -23,56 +23,57 @@
   --control: 38px;
   --control-lg: 46px;
   --row: 44px;
-  --bg: #f3efe7;
-  --surface: #fbf9f5;
-  --top: #f3efe7;
-  --ink: #1b1a17;
-  --muted: #6b665c;
-  --line: #e4ded2;
-  --line-strong: #d3cbbb;
-  --control-line: #b9b09f;
-  --hover: #efeae0;
-  --soft: #ebe6dc;
-  --on: #f6e6df;
-  --nav: #161513;
-  --nav-ink: #a9a397;
-  --nav-line: #2a2824;
-  --nav-hover: #1f1d1a;
-  --nav-on: #262420;
-  --nav-on-ink: #f3efe7;
-  --action: #1b1a17;
+  --bg: #f3f4f0;
+  --surface: #ffffff;
+  --top: #f3f4f0;
+  --ink: #15201b;
+  --muted: #66716b;
+  --line: #e3e7e1;
+  --line-strong: #cfd6cf;
+  --control-line: #aab4ad;
+  --hover: #eef1ec;
+  --soft: #e9ede8;
+  --on: #dcebe3;
+  --nav: #12201a;
+  --nav-ink: #9fb0a7;
+  --nav-line: #22342b;
+  --nav-hover: #182a22;
+  --nav-on: #1d3329;
+  --nav-on-ink: #f3f4f0;
+  --action: #2e6b57;
   --action-ink: #fff;
-  --brand: #c2452d;
-  --brand-soft: #f3dcd3;
-  --action-hover: #3a3833;
-  --link: #a83a24;
-  --danger: #b3381f;
-  --danger-soft: #f8e4dd;
-  --focus: #c2452d;
-  --data: #2a2824;
-  --data-soft: #cfc6b5;
-  --data-high: #c2452d;
-  --track: #ebe6dc;
+  --brand: #2e6b57;
+  --brand-soft: #dcebe3;
+  --action-hover: #245646;
+  --link: #2e6b57;
+  --danger: #b5483a;
+  --danger-soft: #f7e1dd;
+  --focus: #2e6b57;
+  --data: #2e6b57;
+  --data-soft: #c4ddd1;
+  --data-high: #c9963c;
+  --track: #eef1ec;
   --advice: transparent;
-  --lane: #e4ded2;
-  --phy: #f3dcd3;
-  --phy-ink: #8f2f1c;
-  --str: #dbe3e9;
-  --str-ink: #24394a;
-  --mas: #f1e4c8;
-  --mas-ink: #6e4f17;
-  --run: #dce6de;
-  --run-ink: #3d5745;
-  --ok: #4f7a5d;
-  --ok-soft: #e1ebe2;
-  --warn: #b8893a;
-  --warn-soft: #f4e8cf;
-  --info: #2f4a5c;
-  --info-soft: #dfe6ec;
-  --r: 6px;
-  --R: 10px;
+  --lane: #e3e7e1;
+  --phy: #dcebe3;
+  --phy-ink: #1f4d3e;
+  --str: #dfe5ea;
+  --str-ink: #2b3a46;
+  --mas: #f5ead2;
+  --mas-ink: #7a5a1c;
+  --run: #dde8f1;
+  --run-ink: #2c5576;
+  --ok: #3f7d5c;
+  --ok-soft: #e0eee5;
+  --warn: #c9963c;
+  --warn-soft: #f5ead2;
+  --info: #3b5d78;
+  --info-soft: #e1e9f0;
+  --card-shadow: 0 1px 2px rgb(21 32 27 / 4%);
+  --r: 8px;
+  --R: 14px;
   --panel-line: 1px solid var(--line);
-  --float: 0 18px 40px rgb(27 26 23 / 16%), 0 0 0 1px rgb(27 26 23 / 8%);
+  --float: 0 18px 40px rgb(21 32 27 / 16%), 0 0 0 1px rgb(21 32 27 / 8%);
   --side: 248px;
   --top-h: 56px;
   --gap: 1.15rem;
